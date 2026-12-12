@@ -1,8 +1,5 @@
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
 const test = require('node:test');
-const vm = require('node:vm');
 const { JSDOM } = require('jsdom');
 
 const { loadFunctions } = require('../test-support/load-functions.cjs');
@@ -78,9 +75,9 @@ test('forum context comes from native titles, the last native breadcrumb or the 
 test('external URLs, unrelated pages, invalid IDs and links from user content or previews are ignored', t => {
     const fakeLinks = ['postbody', 'signature'].map(name => `<div class="${name}"><p class="breadcrumbs">` +
         '<a href="./viewforum.php?f=14">Linked forum</a></p><a class="titles" href="./viewtopic.php?f=14&t=42">Linked topic</a></div>').join('') +
-        '<div id="topic_preview"><p class="breadcrumbs"><a href="./viewforum.php?f=14">Preview forum</a></p></div>' +
+        '<div id="rin-topic-preview"><p class="breadcrumbs"><a href="./viewforum.php?f=14">Preview forum</a></p></div>' +
         '<div class="nav"><a href="./viewforum.php?f=14">Navigation link</a></div>';
-    const nestedMetadata = ['class="postbody"', 'class="signature"', 'id="topic_preview"'].flatMap(attributes =>
+    const nestedMetadata = ['class="postbody"', 'class="signature"', 'id="rin-topic-preview"'].flatMap(attributes =>
         [title('./viewtopic.php?f=99&t=999'), '<script>var base_url = "./viewtopic.php?f=99&t=999";</script>']
             .map(html => [`<div ${attributes}>${html}</div>`, 'viewtopic.php?p=123']));
     for (const [html, path] of [[title('https://example.org/forum/viewtopic.php?f=14&t=42'), 'viewtopic.php?p=123'],

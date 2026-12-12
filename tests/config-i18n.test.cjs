@@ -44,7 +44,8 @@ test('settings are self-contained, vanilla and include one mention field plus al
     assert.doesNotMatch(html, /on(?:click|change|keydown)\s*=|<script[^>]+https?:/i);
     assert.doesNotMatch(css, /@font-face|url\(https?:/i);
     const ctx = setup(t);
-    for (const id of ['mentioning', 'ui_language', 'friend_buttons', 'dynamic_content', 'appid_search', 'scs_main_topic_link']) {
+    for (const id of ['mentioning', 'ui_language', 'friend_buttons', 'dynamic_content', 'appid_search', 'scs_main_topic_link',
+        'topic_preview_style', 'cover_view_mode']) {
         assert.equal(ctx.document.querySelectorAll('#' + id).length, 1);
     }
     assert.equal(ctx.document.querySelector('#mentioning').type, 'text');
@@ -52,6 +53,7 @@ test('settings are self-contained, vanilla and include one mention field plus al
     assert.ok(ctx.document.querySelector('#configButton svg'));
     assert.ok(ctx.document.querySelector('#rin-config-close svg'));
     assert.ok(ctx.document.querySelector('.rin-help-link svg'));
+    assert.equal(ctx.document.querySelector('[data-originalValue]'), null);
 });
 
 test('Russian covers every labeled text and language changes are immediate and reversible', async t => {
@@ -99,6 +101,43 @@ test('saving sends only changed values with the original types, once, and never 
     ctx.api.open();
     submit(ctx);
     assert.equal(ctx.messages.length, 1);
+});
+
+test('preview style and fractional delay are saved through the existing settings dialog', t => {
+    const ctx = setup(t);
+    ctx.api.open();
+    change(ctx, 'topic_preview', true);
+    change(ctx, 'topic_preview_style', 'cover');
+    change(ctx, 'cover_view_mode', 'grid');
+    change(ctx, 'topic_preview_timeout', '0.05');
+    submit(ctx);
+    assert.deepEqual(JSON.parse(JSON.stringify(ctx.messages[0].data)), {
+        type: 'rin-enhanced:config', options: {
+            topic_preview: true, topic_preview_style: 'cover', cover_view_mode: 'grid', topic_preview_timeout: 0.05,
+        },
+    });
+});
+
+test('dependent settings are grouped as trees while AppID search stays independent', t => {
+    const ctx = setup(t);
+    const special = ctx.document.getElementById('special_search');
+    const appId = ctx.document.getElementById('appid_search');
+    const searchChildren = special.closest('.rin-setting').nextElementSibling;
+    assert.ok(searchChildren.classList.contains('rin-setting-children'));
+    assert.equal(searchChildren.querySelectorAll('[data-search-option]').length, 9);
+    assert.equal(searchChildren.contains(appId), false);
+    assert.equal(appId.closest('.rin-setting-children'), null);
+    change(ctx, 'special_search', false);
+    assert.ok([...searchChildren.querySelectorAll('[data-search-option]')].every(input => input.disabled));
+    assert.equal(appId.disabled, false);
+    change(ctx, 'special_search', true);
+    assert.ok([...searchChildren.querySelectorAll('[data-search-option]:not([need-connected])')].every(input => !input.disabled));
+
+    const topicChildren = ctx.document.getElementById('topic_preview').closest('.rin-setting').nextElementSibling;
+    assert.ok(topicChildren.classList.contains('rin-setting-children'));
+    assert.ok(ctx.document.getElementById('cover_view_mode').closest('.rin-setting-grandchildren'));
+    assert.ok(ctx.document.getElementById('dynamic_content').closest('.rin-setting-children'));
+    assert.ok(ctx.document.getElementById('apply_in_scs').closest('.rin-setting-children'));
 });
 
 test('AppID search is opt-in, independent of enhanced search and login, and saves a boolean', t => {

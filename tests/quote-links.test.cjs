@@ -3,7 +3,7 @@ const test = require('node:test');
 const { JSDOM } = require('jsdom');
 const { loadFunctions } = require('../test-support/load-functions.cjs');
 
-const functionNames = ['addLinkToQuote', 'AddLinkQuote', 'linkQuoteAuthors', 'collapseQuotes',
+const functionNames = ['addLinkToQuote', 'addLinkQuote', 'linkQuoteAuthors', 'collapseQuotes',
     'functionsCalledByInfiniteScrolls', 'previewElement', 'getTopicLinkContext',
     'getFullPathPostLink', 'addFullPathPostLinks'];
 const base = 'https://cs.rin.ru/forum/';
@@ -57,12 +57,14 @@ test('generated quotes keep a plain author and a valid Source link inside the bo
         assertNestedBBCode(result);
     }
     assert.equal(ctx.addLinkToQuote('Unquoted text', '123'), 'Unquoted text');
+    assert.equal(ctx.addLinkToQuote('[quote broken', '123'), '[quote broken');
+    assert.equal(ctx.addLinkToQuote('[quotefoo]Not a quote[/quote]', '123'), '[quotefoo]Not a quote[/quote]');
 });
 
 test('normal quote form adds the same valid fallback', t => {
     const ctx = setup(t, '<textarea name="message">[quote="Alice"]Hello[/quote]</textarea>',
         { url: `${base}posting.php?mode=quote&p=123` });
-    ctx.AddLinkQuote();
+    ctx.addLinkQuote();
     assert.equal(ctx.document.querySelector('textarea').value,
         `[quote="Alice"][url=${permalink('123')}]Source[/url]\nHello[/quote]`);
 });
@@ -72,7 +74,7 @@ test('private-message quote forms never receive public post links, with or witho
         const message = '[quote="Alice"]Private reply[/quote]';
         const ctx = setup(t, `<textarea name="message">${message}</textarea>`,
             { url: `${base}ucp.php?i=pm&mode=compose&action=quote&p=123${sid}` });
-        ctx.AddLinkQuote();
+        ctx.addLinkQuote();
         assert.equal(ctx.document.querySelector('textarea').value, message);
     }
 });
@@ -84,10 +86,10 @@ test('quote form respects the option and leaves edits and post/private-message p
             { url: `${base}posting.php?${query}`, options });
         const textarea = ctx.document.querySelector('textarea');
         const before = textarea.value;
-        ctx.AddLinkQuote();
+        ctx.addLinkQuote();
         assert.equal(textarea.value, before, query);
     }
-    assert.doesNotThrow(() => setup(t).AddLinkQuote());
+    assert.doesNotThrow(() => setup(t).addLinkQuote());
 });
 
 test('enhancement preserves the forum title markup and color, hiding only the fallback line', t => {
@@ -227,8 +229,8 @@ test('hover previews enhance fetched quotes on creation and replacement', async 
         id = postId;
         trigger.dispatchEvent(new ctx.window.MouseEvent('mouseover', { bubbles: true }));
         await ctx.flushTimers();
-        const preview = ctx.document.querySelector('#topic_preview');
-        assert.equal(ctx.document.querySelectorAll('#topic_preview').length, 1);
+        const preview = ctx.document.querySelector('#rin-topic-preview');
+        assert.equal(ctx.document.querySelectorAll('#rin-topic-preview').length, 1);
         assert.equal(preview.querySelector('.quotetitle a').href, permalink(postId));
         assert.equal(preview.querySelector('.quotecontent a').hidden, true);
     }

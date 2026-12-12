@@ -11,8 +11,12 @@ function quoteAuthorAttribute(author) {
     return String(author).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/\[/g, '&#91;').replace(/\]/g, '&#93;');
 }
 
+function quoteLiteralText(text) {
+    return String(text).replace(/\[/g, '&#91;').replace(/\]/g, '&#93;');
+}
+
 function buildSelectionQuote(text, author, postId = null) {
-    const literal = text.replace(/\[/g, '&#91;').replace(/\]/g, '&#93;');
+    const literal = quoteLiteralText(text);
     let quote = `[quote="${quoteAuthorAttribute(author)}"]${literal}[/quote]\n`;
     if (postId && options.add_link_quote) quote = addLinkToQuote(quote, postId);
     return quote;
@@ -140,7 +144,7 @@ function setupPrivateMessageQuotes(root = document) {
         button.addEventListener('click', () => {
             const selected = selectedQuoteText(raw.previousElementSibling);
             const quote = selected ? buildSelectionQuote(selected, author) :
-                `[quote="${quoteAuthorAttribute(author)}"]${raw.textContent}[/quote]\n`;
+                `[quote="${quoteAuthorAttribute(author)}"]${quoteLiteralText(raw.textContent)}[/quote]\n`;
             appendEditorQuote(editor, quote);
             button.textContent = rinText('Quoted!');
         });

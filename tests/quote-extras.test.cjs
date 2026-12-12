@@ -92,7 +92,7 @@ test('multiple private-message quotes preserve nested BBCode and existing drafts
     assert.equal(buttons.length, 2);
     buttons.forEach(button => button.click());
     const value = ctx.document.querySelector('textarea').value;
-    assert.equal(value, 'Черновик\n\n[quote="Алиса"][quote="Боб"][url=https://example.org]Link[/url][/quote] Reply[/quote]\n[quote="Боб"]Another message[/quote]\n');
+    assert.equal(value, 'Черновик\n\n[quote="Алиса"]&#91;quote="Боб"&#93;&#91;url=https://example.org&#93;Link&#91;/url&#93;&#91;/quote&#93; Reply[/quote]\n[quote="Боб"]Another message[/quote]\n');
     assert.equal(value.includes('viewtopic.php'), false);
     assert.equal(value.includes('Source'), false);
     assert.equal(buttons.every(button => button.textContent === 'Quoted!'), true);

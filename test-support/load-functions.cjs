@@ -5,8 +5,8 @@ const vm = require('node:vm');
 const espree = require('espree');
 const eslintScope = require('eslint-scope');
 const source = fs.readFileSync(path.join(__dirname, '../cs-rin-ru-enhanced-mod.user.js'), 'utf8');
-const ast = espree.parse(source, { ecmaVersion: 2021, sourceType: 'script', range: true });
-const scopes = eslintScope.analyze(ast, { ecmaVersion: 2021, sourceType: 'script' });
+const ast = espree.parse(source, { ecmaVersion: 2023, sourceType: 'script', range: true });
+const scopes = eslintScope.analyze(ast, { ecmaVersion: 2023, sourceType: 'script' });
 const definitions = new Map();
 for (const node of ast.body) {
     if (node.type === 'FunctionDeclaration') definitions.set(node.id.name, { node, code: source.slice(node.start, node.end) });
@@ -19,13 +19,35 @@ for (const node of ast.body) {
 }
 
 function loadFunctions(context, names) {
+    if (!vm.isContext(context)) vm.createContext(context);
     const chosen = new Set();
+    const unresolved = new Set();
     const statements = [];
+    const isAvailable = name => {
+        if (name in context) return true;
+        if (context.window && name in context.window) {
+            context[name] = context.window[name];
+            return true;
+        }
+        if (name in globalThis) {
+            context[name] = globalThis[name];
+            return true;
+        }
+        // Userscript manager grants are production host APIs, like browser globals.
+        // Tests that exercise them still provide explicit mocks.
+        if (/^GM(?:_|$)/.test(name)) {
+            context[name] = () => { throw new Error(`Unmocked userscript host API: ${name}`); };
+            return true;
+        }
+        try { return vm.runInContext(`${JSON.stringify(name)} in globalThis`, context); }
+        catch { return false; }
+    };
     function visit(name, force = false) {
-        if (chosen.has(name) || (!force && Object.hasOwn(context, name))) return;
+        if (chosen.has(name) || (!force && isAvailable(name))) return;
         const definition = definitions.get(name);
         if (!definition) {
             if (force) throw new Error(`Production declaration not found: ${name}`);
+            unresolved.add(name);
             return;
         }
         chosen.add(name);
@@ -37,7 +59,7 @@ function loadFunctions(context, names) {
         statements.push(definition.code);
     }
     names.forEach(name => visit(name, true));
-    if (!vm.isContext(context)) vm.createContext(context);
+    if (unresolved.size) throw new Error(`Unresolved production dependencies: ${Array.from(unresolved).sort().join(', ')}`);
     vm.runInContext(statements.join('\n'), context, { filename: 'production-userscript-functions.js' });
     return context;
 }

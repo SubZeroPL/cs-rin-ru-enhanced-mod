@@ -8,6 +8,8 @@ const { JSDOM } = require('jsdom');
 const code = readFileSync(join(__dirname, '..', 'src', 'live-features.js'), 'utf8');
 const base = 'https://cs.rin.ru/forum/';
 const header = (topic = true, id = 42) => `<div id="pageheader"><a class="titles" href="./${topic ? 'viewtopic.php?t' : 'viewforum.php?f'}=${id}">Example</a></div>`;
+// data-post/data-topic/data-author-info/data-contacts are test-only locators;
+// production identity still comes from native anchors, form fields and routes.
 const post = (id, author = 'Alice', userId = 10, body = 'Original message') =>
     `<table class="tablebg" data-post="${id}"><tbody><tr><td><a name="p${id}"></a><b class="postauthor">${author}</b></td>` +
     '<td class="gensmall">Posted today</td></tr>' +
@@ -55,6 +57,26 @@ function setup(t, html, settings = {}) {
                 links: new Map(Array.from(element.querySelectorAll('a')).map(link => [Number(link.textContent), new URL(link.getAttribute('href'), base).href])) } : null;
         },
         enhanced, requestCount: () => requests,
+    };
+    ctx.forumLink = (href, filename, params = {}) => {
+        try {
+            const url = new URL(href, base);
+            return url.origin === new URL(base).origin && url.pathname === new URL(filename, base).pathname &&
+                Object.entries(params).every(([key, value]) => url.searchParams.get(key) === value) ? url : null;
+        } catch { return null; }
+    };
+    ctx.getForumPageCandidates = (page, { includeCurrent = false, includeSource = false } = {}) => {
+        const candidates = Array.from(page.querySelectorAll('#pageheader a.titles[href]'))
+            .filter(link => !link.closest('.postbody, .signature, #rin-topic-preview'))
+            .map(link => link.getAttribute('href'));
+        for (const script of page.querySelectorAll('script:not([src])')) {
+            if (script.closest('.postbody, .signature, #rin-topic-preview')) continue;
+            const match = script.textContent.match(/\bvar\s+base_url\s*=\s*(['"])(.*?)\1/);
+            if (match) candidates.push(match[2].replace(/&amp;/g, '&'));
+        }
+        if (includeCurrent && page === ctx.document) candidates.push(ctx.window.location.href);
+        if (includeSource && page.rinSourceUrl) candidates.push(page.rinSourceUrl);
+        return candidates;
     };
     if (settings.paginationState) ctx.rinPaginationState = settings.paginationState;
     vm.createContext(ctx);
@@ -256,7 +278,7 @@ test('cross-topic, cross-forum, different pages/sorts and preview-only metadata 
         [forum([10]), forum([11, 10], '', 99), 'viewforum.php?f=14'],
         [topic([1], nav(1, [2])), topic([16, 17], nav(2, [1])), 'viewtopic.php?t=42'],
         [topic([1], sort('a')), topic([1, 2], sort('d')), 'viewtopic.php?t=42'],
-        [topic([1]), `<div id="topic_preview">${header()}</div><div id="pagecontent">${post(1)}${post(2)}</div>`, 'viewtopic.php?t=42'],
+        [topic([1]), `<div id="rin-topic-preview">${header()}</div><div id="pagecontent">${post(1)}${post(2)}</div>`, 'viewtopic.php?t=42'],
     ]) {
         const ctx = setup(t, current, { path });
         ctx.updateDynamicContent(ctx.parse(fresh));

@@ -6,8 +6,11 @@
     "scripts": {
         "build": "node scripts/build.cjs",
         "build:check": "node scripts/build.cjs --check",
-        "lint": "eslint cs-rin-ru-enhanced-mod.user.js config.js src/*.js",
-        "test": "node --test tests/*.test.cjs"
+        "lint": "eslint cs-rin-ru-enhanced-mod.user.js config.js src/*.js scripts/*.cjs test-support/*.cjs tests/*.test.cjs",
+        "test": "npm run build:check && node --test tests/*.test.cjs"
+    },
+    "engines": {
+        "node": ">=18"
     },
     "repository": {
         "type": "git",
@@ -20,7 +23,7 @@
     },
     "homepage": "https://github.com/SubZeroPL/cs-rin-ru-enhanced-mod#readme",
     "devDependencies": {
-        "eslint": "^7.30.0",
+        "eslint": "^8.57.1",
         "jsdom": "^26.1.0"
     }
 }

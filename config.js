@@ -28,6 +28,10 @@
         "script_paused": "Enhancements will be paused after saving.",
         "signin_required": "Sign in to the forum to use this option.",
         "dynamic_required": "Enable live forum updates to use this option.",
+        "enhanced_search_required": "Enable enhanced search to edit these defaults.",
+        "topic_preview_required": "Enable topic previews to edit these options.",
+        "cover_preview_required": "Choose the Steam cover preview style first.",
+        "scs_filter_required": "Choose an SCS filter first.",
         "general": "General",
         "general_heading": "Browsing & updates",
         "general_intro": "Keep the familiar forum, with a few useful improvements.",
@@ -68,6 +72,15 @@
         "collapse_quotes": "Collapse quotes by default",
         "show_all_spoilers": "Open all spoilers",
         "topic_preview": "Preview topics on hover",
+        "topic_preview_style": "Topic preview style",
+        "topic_preview_style_help": "Steam styles are available in game forums 10 and 22.",
+        "topic_preview_style_forum": "Forum content",
+        "topic_preview_style_cover": "Steam cover",
+        "topic_preview_style_steam": "Steam details",
+        "cover_view_mode": "Cover layout in game forums",
+        "cover_view_mode_hover": "Hover card",
+        "cover_view_mode_list": "Cover list",
+        "cover_view_mode_grid": "Cover grid",
         "topic_preview_option": "Topic preview opens at",
         "topic_preview_option_0": "First post",
         "topic_preview_option_1": "First unread post",
@@ -152,6 +165,10 @@
         "script_paused": "После сохранения улучшения будут приостановлены.",
         "signin_required": "Войдите на форум, чтобы использовать эту настройку.",
         "dynamic_required": "Сначала включите обновление данных форума.",
+        "enhanced_search_required": "Сначала включите улучшенный поиск.",
+        "topic_preview_required": "Сначала включите предпросмотр тем.",
+        "cover_preview_required": "Сначала выберите стиль обложки Steam.",
+        "scs_filter_required": "Сначала выберите фильтр SCS.",
         "general": "Основное",
         "general_heading": "Просмотр и обновления",
         "general_intro": "Привычный форум с полезными дополнениями.",
@@ -192,6 +209,15 @@
         "collapse_quotes": "Сворачивать цитаты по умолчанию",
         "show_all_spoilers": "Раскрывать все спойлеры",
         "topic_preview": "Предпросмотр тем при наведении",
+        "topic_preview_style": "Стиль предпросмотра темы",
+        "topic_preview_style_help": "Стили Steam доступны в игровых разделах 10 и 22.",
+        "topic_preview_style_forum": "Содержимое форума",
+        "topic_preview_style_cover": "Обложка Steam",
+        "topic_preview_style_steam": "Подробности Steam",
+        "cover_view_mode": "Вид обложек в игровых разделах",
+        "cover_view_mode_hover": "Карточка при наведении",
+        "cover_view_mode_list": "Список с обложками",
+        "cover_view_mode_grid": "Сетка обложек",
         "topic_preview_option": "В предпросмотре темы показывать",
         "topic_preview_option_0": "Первое сообщение",
         "topic_preview_option_1": "Первое непрочитанное",
@@ -262,7 +288,8 @@
         display_ajax_loader: true, custom_tags: true, add_small_shoutbox: true,
         add_users_tag: true, show_all_spoilers: false, add_link_quote: true,
         quick_reply: true, collapse_quotes: false, colorize_friends_me: 3, change_topic_link: 0,
-        topic_preview: false, topic_preview_option: 0, topic_preview_timeout: 5,
+        topic_preview: false, topic_preview_style: 'forum', cover_view_mode: 'hover',
+        topic_preview_option: 0, topic_preview_timeout: 5,
         post_preview: false, profile_preview: false, special_search: true, appid_search: false,
         hide_scs: 0, apply_in_scs: false, title_format: '%C %S - %T',
         special_search_parameter: {
@@ -347,7 +374,6 @@
                 input.value = value === undefined ? '' : String(value);
                 if (input.tagName === 'SELECT' && input.selectedIndex < 0) input.value = String(fallback[input.id]);
             }
-            input.setAttribute('data-originalValue', input.type === 'checkbox' ? String(input.checked) : input.value);
         });
     }
 
@@ -385,11 +411,17 @@
         root.querySelectorAll('[data-option], [data-search-option]').forEach(input => {
             const needsAccount = input.getAttribute('need-connected') === 'true' && !connected;
             const needsDynamic = input.id === 'dynamic_content' && !control('dynamic_function').checked;
-            input.disabled = needsAccount || needsDynamic;
+            const needsPreview = ['topic_preview_style', 'cover_view_mode', 'topic_preview_option'].includes(input.id) && !control('topic_preview').checked;
+            const needsCover = input.id === 'cover_view_mode' && control('topic_preview_style').value !== 'cover';
+            const needsSearch = input.hasAttribute('data-search-option') && !control('special_search').checked;
+            const needsScsFilter = input.id === 'apply_in_scs' && Number(control('hide_scs').value) === 0;
+            input.disabled = needsAccount || needsDynamic || needsPreview || needsCover || needsSearch || needsScsFilter;
             const row = input.closest('.rin-setting');
             if (row) row.dataset.rinDisabled = String(input.disabled);
             const hint = input.getAttribute('aria-describedby');
             input.title = needsAccount ? translate('signin_required') : needsDynamic ? translate('dynamic_required') :
+                needsSearch ? translate('enhanced_search_required') : needsPreview ? translate('topic_preview_required') :
+                needsCover ? translate('cover_preview_required') : needsScsFilter ? translate('scs_filter_required') :
                 hint ? control(hint)?.textContent || '' : '';
         });
     }

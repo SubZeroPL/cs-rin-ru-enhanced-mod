@@ -26,7 +26,7 @@ Official forum topic: https://cs.rin.ru/forum/viewtopic.php?f=14&t=75717
 - Option to enable/disable whole script (script_enabled). Click Save changes to apply the switch and reload the forum page. Settings remain accessible while enhancements are disabled, so the script can be enabled again.
 - Option for custom title formatting (title_format).
 - One custom mention format (mentioning), used in both the quick reply panel and the full editor. Use `%m` for the username, `%u` for the profile URL and `%p` for the post URL. The default is `[b][url=%u]%m[/url][/b], [url=%p]post[/url]`: a bold, clickable name followed by a link to the post. Edit the template to choose what is included, or leave the field empty to disable mentions.
-- Topic preview. When checked displays preview of first post from topic that mouse cursor points to with configurable delay (topic_preview).
+- Topic previews are configured entirely from the Enhanced settings window. Choose the native forum-content preview everywhere, or Steam cover / detailed Steam cards in the game forums `f=10` and `f=22`. Cover previews can appear on hover, as a list, or as a grid. The delay accepts fractional values such as `0.05` seconds.
 - Add missing SteamDB links to older posts using the forum's `SteamDB Page:` label (steam_db_link). Existing SteamDB links are preserved without duplication.
 - Add a native Main game topic link to the topic-tools row in Steam Content Sharing, using the first post's Steam AppID and the forum's `/app/{appid}` route (scs_main_topic_link).
 - Copy the link of a message (copy_link_button).
@@ -37,7 +37,7 @@ Official forum topic: https://cs.rin.ru/forum/viewtopic.php?f=14&t=75717
 - Add several quotes from private-message history to the current reply without losing the draft or nested BBCode. Each history message gets an Add quote to reply button.
 - Forum-styled Show Chat toggle (add_small_shoutbox). The panel uses the forum's native chat requests directly, because the forum blocks iframes. Closing it stops its background activity and preserves the draft for reopening on the same page.
 - Adds popular user tags below the official steam tags under a game presentation (add_users_tag).
-- Goes to unread posts directly by clicking on a topic title (go_to_unread_posts).
+- Choose whether topic titles open the first post, first unread post, or last post (`change_topic_link`).
 - Dynamically refresh: the current time, who is online, received messages (dynamic_function).
 - Add new posts on the last loaded topic page and new topics on the first loaded forum page using the same refresh request (dynamic_content). Existing posts, drafts and expanded spoilers are preserved. If posts move to a new page, a link is shown. Updates pause in hidden tabs; HTTP 429 stops automatic refresh until a later reload.
 - Add/remove friend buttons below the author's details in the profile column (friend_buttons), using the forum's native button style and confirmation screen.
@@ -86,6 +86,7 @@ Open `config.html` locally to preview the settings. Preview saves only to its ow
 *Special thanks to:*
 - [odusi](https://cs.rin.ru/forum/memberlist.php?mode=viewprofile&u=582752) - Created the original special search bar and quick post function
 - [mandus](https://cs.rin.ru/forum/memberlist.php?mode=viewprofile&u=1487447) - Create the original copy link function
+- The MIT-licensed [CS.RIN.RU Cover on Hover / Grid View](https://greasyfork.org/scripts/560361) and [CS.RIN.RU Steam Hover Preview](https://greasyfork.org/scripts/580613) userscripts, whose ideas informed the integrated game-preview styles.
 
 ## 📄 License
 This software is under the Unlicense, terms of which are available in [UNLICENSE.txt](UNLICENSE.txt])

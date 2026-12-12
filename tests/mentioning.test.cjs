@@ -212,7 +212,7 @@ test('new and old config assets expose exactly one Mentioning input and remove o
         assert.equal(ctx.document.querySelectorAll('input#mentioning[type="text"]').length, 1);
         assert.equal(ctx.document.querySelector('select#mentioning, #mention_author_template, #mention_post_template'), null);
         assert.equal(ctx.document.getElementById('mentioning').value, defaultTemplate);
-        assert.ok(ctx.document.getElementById('mentioning').hasAttribute('data-originalValue'));
+        assert.ok(!ctx.document.getElementById('mentioning').hasAttribute('data-originalValue'));
         ctx.options.mentioning = '';
         ctx.initializeMentionTemplateField();
         assert.equal(ctx.document.getElementById('mentioning').value, '');

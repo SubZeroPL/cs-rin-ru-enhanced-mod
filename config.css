@@ -1,6 +1,6 @@
 #wholeWindow {
     --rin-bg: #1e1e1e; --rin-row: #252525; --rin-line: #454545;
-    --rin-muted: #a7a7a7; --rin-text: #cecece; --rin-accent: #dedede;
+    --rin-muted: #a7a7a7; --rin-text: #cecece;
     position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center;
     padding: 20px; box-sizing: border-box; background: rgb(0 0 0 / 65%);
     color: var(--rin-text); font: 11px/1.45 Verdana, Tahoma, sans-serif; text-align: left; color-scheme: dark;
@@ -31,13 +31,16 @@
 #wholeWindow h2 { margin: 0; color: #bcbcbc; font-size: 11px; line-height: 1.5; font-weight: bold; }
 #wholeWindow .rin-setting { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; min-height: 32px; margin: 0; padding: 7px 9px; border: 1px solid var(--rin-line); border-bottom-width: 0; background: var(--rin-row); color: var(--rin-text); font-weight: normal; }
 #wholeWindow .rin-setting:last-child { border-bottom-width: 1px; }
-#wholeWindow .rin-setting:nth-of-type(even) { background: #222; }
 #wholeWindow label.rin-setting { flex-wrap: nowrap; cursor: pointer; }
 #wholeWindow label.rin-setting:hover { background: #2b2b2b; }
 #wholeWindow .rin-setting > span, #wholeWindow .rin-setting > label { flex: 1; min-width: 0; }
 #wholeWindow .rin-setting small { display: block; margin-top: 2px; color: var(--rin-muted); font-size: 10px; font-weight: normal; line-height: 1.45; }
 #wholeWindow .rin-setting > small { flex-basis: 100%; margin-top: 0; }
-#wholeWindow .rin-setting:has(#dynamic_content) > span { padding-left: 10px; border-left: 2px solid #555; }
+#wholeWindow .rin-setting-children { position: relative; margin-left: 18px; border-left: 1px solid #5a5a5a; }
+#wholeWindow .rin-setting-children > .rin-setting, #wholeWindow .rin-setting-children > .rin-setting-children > .rin-setting { position: relative; }
+#wholeWindow .rin-setting-children > .rin-setting::before, #wholeWindow .rin-setting-children > .rin-setting-children > .rin-setting::before { content: ""; position: absolute; top: 50%; left: -13px; width: 12px; border-top: 1px solid #5a5a5a; }
+#wholeWindow .rin-setting-grandchildren { margin-left: 18px; }
+#wholeWindow .rin-setting-separate { margin-top: 8px; border-top-width: 1px; }
 #wholeWindow .rin-setting[data-rin-disabled="true"] { opacity: .55; }
 #wholeWindow .rin-setting-stack { display: flex; align-items: stretch; flex-direction: column; gap: 4px; }
 #wholeWindow .rin-setting-stack > input { width: 100%; }

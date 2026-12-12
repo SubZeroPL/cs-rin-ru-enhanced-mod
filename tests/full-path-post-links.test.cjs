@@ -130,7 +130,7 @@ test('hover preview uses fetched topic context and p takes priority over t', asy
     ctx.setupPostPreview();
     ctx.document.querySelector('a.postlink').dispatchEvent(new ctx.window.MouseEvent('mouseover', { bubbles: true }));
     await assert.doesNotReject(() => ctx.flushTimers());
-    const preview = ctx.document.querySelector('#topic_preview');
+    const preview = ctx.document.querySelector('#rin-topic-preview');
     assert.equal(preview.querySelector('.postbody').textContent, 'Post 222');
     assert.equal(preview.querySelector('a[href] > img[src*="icon_post_target"]').parentElement.href, href, 'fetched context overrides host-page topic');
     ctx.fetchForumDocument = async () => new ctx.DOMParser().parseFromString(response(post('111')), 'text/html');
@@ -144,7 +144,7 @@ test('preview without fetched topic context never borrows the host topic', async
     ctx.previewElement(ctx.document.querySelector('#trigger'), `${base}viewtopic.php?p=222`, () => 0);
     ctx.document.getElementById('trigger').dispatchEvent(new ctx.window.MouseEvent('mouseover', { bubbles: true }));
     await ctx.flushTimers();
-    assert.equal(ctx.document.querySelector('#topic_preview a[href] > img[src*="icon_post_target"]').parentElement.getAttribute('href'), './viewtopic.php?p=222#p222');
+    assert.equal(ctx.document.querySelector('#rin-topic-preview a[href] > img[src*="icon_post_target"]').parentElement.getAttribute('href'), './viewtopic.php?p=222#p222');
 });
 
 test('copy-link button uses the full-path builder and respects the disabled option', async t => {

@@ -1,16 +1,6 @@
 /* exported addFriendButtons, updateDynamicContent */
 // Native phpBB friend actions display confirm_box before changing the account.
 // https://github.com/phpbb/phpbb/blob/3.0.x/phpBB/includes/ucp/ucp_zebra.php
-function rinLiveNativeUrl(href, filename) {
-    try {
-        const base = new URL(FORUM_BASE_URL);
-        const url = new URL(href, base);
-        return url.origin === base.origin && url.pathname === `${base.pathname}${filename}` &&
-            !url.username && !url.password ? url : null;
-    } catch {
-        return null;
-    }
-}
 
 function addFriendButtons(root = document) {
     if (!options.friend_buttons || !CONNECTED) return;
@@ -34,13 +24,13 @@ function addFriendButtons(root = document) {
         if (!profilePanel) continue;
         const profiles = Array.from(post.querySelectorAll('a[href]')).filter(link => {
             if (link.closest('.postbody, .quotecontent, .signature') || link.closest('table.tablebg, .post') !== post) return false;
-            const url = rinLiveNativeUrl(link.getAttribute('href'), 'memberlist.php');
+            const url = forumLink(link.getAttribute('href'), 'memberlist.php');
             return url?.searchParams.get('mode') === 'viewprofile' &&
                 /^[1-9]\d*$/.test(url.searchParams.get('u')) && url.searchParams.get('u') !== '1';
         });
         const profile = profiles.find(link => link.querySelector('img[src*="icon_user_profile"]')) || profiles[0];
         if (!profile) continue;
-        const profileUrl = rinLiveNativeUrl(profile.getAttribute('href'), 'memberlist.php');
+        const profileUrl = forumLink(profile.getAttribute('href'), 'memberlist.php');
         const userId = profileUrl.searchParams.get('u');
         const isFriend = friends.has(cleanName(name));
         const url = new URL('ucp.php', FORUM_BASE_URL);
@@ -79,18 +69,9 @@ function rinLiveIdentity(page, currentUrl) {
     const filename = currentUrl.pathname.split('/').pop();
     if (!['viewtopic.php', 'viewforum.php'].includes(filename)) return null;
     const key = filename === 'viewtopic.php' ? 't' : 'f';
-    const candidates = Array.from(page.querySelectorAll('#pageheader a.titles[href]'))
-        .filter(link => !link.closest('.postbody, .signature, #topic_preview'))
-        .map(link => link.getAttribute('href'));
-    for (const script of page.querySelectorAll('script:not([src])')) {
-        if (script.closest('.postbody, .signature, #topic_preview')) continue;
-        const match = script.textContent.match(/\bvar\s+base_url\s*=\s*(['"])(.*?)\1/);
-        if (match) candidates.push(match[2].replace(/&amp;/g, '&'));
-    }
-    if (page === document) candidates.push(currentUrl.href);
-    if (page.rinSourceUrl) candidates.push(page.rinSourceUrl);
+    const candidates = getForumPageCandidates(page, { includeCurrent: true, includeSource: true });
     for (const href of candidates) {
-        const url = rinLiveNativeUrl(href, filename);
+        const url = forumLink(href, filename);
         if (url && /^[1-9]\d*$/.test(url.searchParams.get(key))) return { filename, id: url.searchParams.get(key) };
     }
     return null;
@@ -100,7 +81,7 @@ function rinLiveSort(page, url, topic) {
     const defaults = { sk: 't', sd: topic ? 'a' : 'd', st: '0' };
     return Object.keys(defaults).map(name => {
         const field = Array.from(page.querySelectorAll(`select[name="${name}"]`))
-            .find(select => !select.closest('.postbody, .signature, #topic_preview'));
+            .find(select => !select.closest('.postbody, .signature, #rin-topic-preview'));
         return field?.value || url.searchParams.get(name) || defaults[name];
     }).join('|');
 }
@@ -116,8 +97,8 @@ function rinLiveItems(page, topic) {
     }
     const seen = new Set();
     return Array.from(page.querySelectorAll('#pagecontent a.topictitle[href]')).map(link => {
-        if (link.closest('.postbody, .signature, #topic_preview')) return null;
-        const url = rinLiveNativeUrl(link.getAttribute('href'), 'viewtopic.php');
+        if (link.closest('.postbody, .signature, #rin-topic-preview')) return null;
+        const url = forumLink(link.getAttribute('href'), 'viewtopic.php');
         const id = url?.searchParams.get('t');
         const node = link.closest('tr');
         if (!node || !/^[1-9]\d*$/.test(id) || seen.has(id) || Array.from(node.cells).some(cell => cell.classList.contains('cat'))) return null;
@@ -165,7 +146,7 @@ function updateDynamicContent(page) {
     const incomingIdentity = rinLiveIdentity(page, currentUrl);
     if (!identity || !incomingIdentity || identity.filename !== incomingIdentity.filename || identity.id !== incomingIdentity.id) return;
     const topic = identity.filename === 'viewtopic.php';
-    const sourceUrl = page.rinSourceUrl ? rinLiveNativeUrl(page.rinSourceUrl, identity.filename) : currentUrl;
+    const sourceUrl = page.rinSourceUrl ? forumLink(page.rinSourceUrl, identity.filename) : currentUrl;
     if (!sourceUrl || rinLiveSort(document, currentUrl, topic) !== rinLiveSort(page, sourceUrl, topic)) return;
     const currentPagination = getPagination(document, currentUrl.href);
     const pagination = getPagination(page, sourceUrl.href);
@@ -207,7 +188,7 @@ function updateDynamicContent(page) {
         const next = Array.from(pagination?.links || []).filter(([number]) => number > pageNumber).sort((a, b) => a[0] - b[0])[0];
         const currentNext = Array.from(currentPagination?.links || []).some(([number]) => number > pageNumber);
         if (next && (!currentNext || added)) {
-            const nextUrl = rinLiveNativeUrl(next[1], identity.filename);
+            const nextUrl = forumLink(next[1], identity.filename);
             if (nextUrl?.searchParams.get('t') === identity.id) rinLiveNotice(nextUrl.href, 'More posts are available on the next page.');
         }
         if (knownPage && pagination) {

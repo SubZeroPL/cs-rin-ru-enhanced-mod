@@ -22,13 +22,14 @@ function setup(t, html, option, posts) {
         console: { warn: error => assert.fail(String(error)) },
     };
     for (const name of ['addFullPathPostLinks', 'linkQuoteAuthors', 'steamDBLink', 'addUsersTag', 'showAllSpoilers', 'collapseQuotes']) ctx[name] = () => {};
+    ctx.setupGameTopicPreviews = () => false;
     loadFunctions(ctx, ['setupTopicPreview', 'setupPostPreview']);
     return { ctx, requests, async hover() {
         ctx.setupTopicPreview();
         ctx.setupPostPreview();
         ctx.document.getElementById('target').dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true }));
         while (timers.length) await timers.shift()();
-        return ctx.document.querySelector('#topic_preview .postbody')?.textContent;
+        return ctx.document.querySelector('#rin-topic-preview .postbody')?.textContent;
     } };
 }
 
@@ -75,4 +76,13 @@ test('first-post preview retains its original target and ordinary post links kee
     assert.equal(new URL(first.requests[0]).searchParams.get('sd'), null);
     const exact = setup(t, '<a id="target" class="postlink-local" href="./viewtopic.php?t=42&p=101#p101">Post</a>', 2, post(100) + post(101) + post(102));
     assert.equal(await exact.hover(), 'Post 101');
+});
+
+test('the settings checkbox and the visible preview use distinct IDs', async t => {
+    const fixture = '<input id="topic_preview" type="checkbox"><a id="target" class="topictitle" href="./viewtopic.php?t=42">Topic</a>';
+    const { ctx, hover } = setup(t, fixture, 0, post(100));
+    assert.equal(await hover(), 'Post 100');
+    assert.equal(ctx.document.getElementById('topic_preview').tagName, 'INPUT');
+    assert.equal(ctx.document.getElementById('topic_preview').childElementCount, 0);
+    assert.equal(ctx.document.getElementById('rin-topic-preview').tagName, 'DIV');
 });

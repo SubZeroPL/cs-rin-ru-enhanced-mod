@@ -1,8 +1,5 @@
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
 const test = require('node:test');
-const vm = require('node:vm');
 const { JSDOM } = require('jsdom');
 const { loadFunctions } = require('../test-support/load-functions.cjs');
 const steam = (id = '123', suffix = '/') => `<a class="postlink" href="https://store.steampowered.com/app/${id}${suffix}">Steam Store</a>`;

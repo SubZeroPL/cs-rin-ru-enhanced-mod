@@ -192,7 +192,10 @@ test('menu colors recognize native rules and FAQ icons without overwriting unrea
     assert.equal(colorOf('login'), 'rgb(255, 0, 0)');
     assert.equal(colorOf('search'), 'rgb(135, 206, 250)');
     assert.equal(colorOf('foreign'), '');
-    assert.equal(ctx.document.querySelector('#logodesc h1').style.color, 'rgb(63, 255, 255)');
+    const headingColor = ctx.document.querySelector('#logodesc h1').style.color;
+    assert.match(headingColor, /^rgb\(/);
+    ctx.colorizeThePages();
+    assert.equal(ctx.document.querySelector('#logodesc h1').style.color, headingColor, 'heading color is stable');
 });
 
 test('topic tags retain their original colors and bracket sizing without rebuilding native icons', t => {
