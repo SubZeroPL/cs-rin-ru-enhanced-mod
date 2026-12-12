@@ -36,14 +36,14 @@
 #wholeWindow .rin-setting > span, #wholeWindow .rin-setting > label { flex: 1; min-width: 0; }
 #wholeWindow .rin-setting small { display: block; margin-top: 2px; color: var(--rin-muted); font-size: 10px; font-weight: normal; line-height: 1.45; }
 #wholeWindow .rin-setting > small { flex-basis: 100%; margin-top: 0; }
-#wholeWindow .rin-setting-group { margin: 8px 0; border: 1px solid var(--rin-line); background: #202020; }
-#wholeWindow .rin-setting-group > summary { position: relative; min-height: 32px; box-sizing: border-box; padding: 8px 31px 8px 10px; background: #292929; color: #c8c8c8; cursor: pointer; font-weight: bold; list-style: none; }
-#wholeWindow .rin-setting-group > summary::-webkit-details-marker { display: none; }
-#wholeWindow .rin-setting-group > summary::after { content: ""; position: absolute; top: 50%; right: 12px; width: 7px; height: 7px; border-right: 1px solid #aaa; border-bottom: 1px solid #aaa; transform: translateY(-70%) rotate(45deg); transition: transform .12s ease; }
-#wholeWindow .rin-setting-group[open] > summary { border-bottom: 1px solid var(--rin-line); }
-#wholeWindow .rin-setting-group[open] > summary::after { transform: translateY(-30%) rotate(225deg); }
-#wholeWindow .rin-setting-group > summary:hover { background: #303030; color: #eee; }
-#wholeWindow .rin-setting-group > .rin-setting-children { margin: 0 0 0 18px; }
+#wholeWindow .rin-setting-tree { margin: 0; }
+#wholeWindow .rin-setting-parent { flex-wrap: nowrap; gap: 7px; padding-left: 4px; background: #272727; }
+#wholeWindow .rin-setting-parent:hover { background: #2d2d2d; }
+#wholeWindow .rin-tree-toggle { position: relative; flex: 0 0 22px; width: 22px; min-height: 22px; padding: 0; border-color: transparent; background: transparent; }
+#wholeWindow .rin-tree-toggle::before { content: ""; position: absolute; top: 7px; left: 7px; width: 6px; height: 6px; border-right: 1px solid #aaa; border-bottom: 1px solid #aaa; transform: rotate(45deg); transition: transform .12s ease; }
+#wholeWindow .rin-tree-toggle[aria-expanded="false"]::before { top: 6px; left: 6px; transform: rotate(-45deg); }
+#wholeWindow .rin-tree-toggle:hover { border-color: #666; background: #383838; }
+#wholeWindow .rin-tree-children[hidden] { display: none; }
 #wholeWindow .rin-setting-children { position: relative; margin-left: 18px; border-left: 1px solid #5a5a5a; }
 #wholeWindow .rin-setting-children > .rin-setting, #wholeWindow .rin-setting-children > .rin-setting-children > .rin-setting { position: relative; }
 #wholeWindow .rin-setting-children > .rin-setting::before, #wholeWindow .rin-setting-children > .rin-setting-children > .rin-setting::before { content: ""; position: absolute; top: 50%; left: -13px; width: 12px; border-top: 1px solid #5a5a5a; }
@@ -78,7 +78,7 @@
 #wholeWindow .rin-icon-button { display: grid; place-items: center; width: 25px; height: 25px; min-height: 25px; padding: 3px; border-color: transparent; background: transparent; }
 #wholeWindow .rin-icon-button:hover { border-color: #666; background: #333; }
 #wholeWindow #rin-preview-badge { color: #999; font: 9px/1.5 Verdana, sans-serif; }
-#wholeWindow :is(button, a, input, select, summary):focus-visible, #configButton:focus-visible, .rin-forum-button:focus-visible { outline: 2px solid #ccc; outline-offset: 2px; }
+#wholeWindow :is(button, a, input, select):focus-visible, #configButton:focus-visible, .rin-forum-button:focus-visible { outline: 2px solid #ccc; outline-offset: 2px; }
 #wholeWindow[data-rin-preview="true"] { background: #1e1e1e; }
 #configButton, .rin-forum-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 30px; min-height: 28px; padding: 5px 8px; border: 1px solid #666; border-radius: 0; background: #303030; color: #ccc; font: 11px/1.3 Verdana, Tahoma, sans-serif; cursor: pointer; text-decoration: none; }
 #configButton { position: fixed; top: 5px; right: 5px; bottom: auto; z-index: 2147482000; padding: 5px; }

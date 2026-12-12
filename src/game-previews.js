@@ -350,7 +350,7 @@ function addGamePreviewStyles() {
 
 function setupGameTopicPreviews(root = document) {
     const style = options.topic_preview_style;
-    if (!options.topic_preview || !['cover', 'steam'].includes(style) || !gamePreviewForumId()) return false;
+    if (options.previews_enabled === false || !options.topic_preview || !['cover', 'steam'].includes(style) || !gamePreviewForumId()) return false;
     addGamePreviewStyles();
     if (style === 'cover' && ['list', 'grid'].includes(options.cover_view_mode)) {
         setupGameGrid(root, options.cover_view_mode);

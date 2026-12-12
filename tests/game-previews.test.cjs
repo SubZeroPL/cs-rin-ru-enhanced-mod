@@ -8,7 +8,7 @@ const { JSDOM } = require('jsdom');
 const code = readFileSync(join(__dirname, '../src/game-previews.js'), 'utf8');
 const base = 'https://cs.rin.ru/forum/';
 
-function setup(t, { forum = '10', style = 'cover', mode = 'list' } = {}) {
+function setup(t, { forum = '10', style = 'cover', mode = 'list', previewsEnabled = true } = {}) {
     const dom = new JSDOM('<table id="topics"><tbody><tr><td><a class="topictitle" href="./viewtopic.php?f=' + forum + '&t=42">[Info] Valheim</a></td></tr></tbody></table>', {
         url: `${base}viewforum.php?f=${forum}`, pretendToBeVisual: true,
     });
@@ -22,7 +22,7 @@ function setup(t, { forum = '10', style = 'cover', mode = 'list' } = {}) {
         window, document: window.document, navigator: window.navigator, Event: window.Event,
         URL, URLSearchParams, console, Date, Promise, Map, Set, WeakMap,
         setTimeout: window.setTimeout.bind(window), clearTimeout: window.clearTimeout.bind(window),
-        options: { topic_preview: true, topic_preview_style: style, cover_view_mode: mode, topic_preview_timeout: 0 },
+        options: { previews_enabled: previewsEnabled, topic_preview: true, topic_preview_style: style, cover_view_mode: mode, topic_preview_timeout: 0 },
         forumLink(value, file) {
             try {
                 const url = new URL(value, base);
@@ -60,6 +60,7 @@ test('Steam preview styles only take over game forums 10 and 22', t => {
     for (const forum of ['10', '22']) assert.equal(setup(t, { forum }).setupGameTopicPreviews(), true);
     assert.equal(setup(t, { forum: '14' }).setupGameTopicPreviews(), false);
     assert.equal(setup(t, { forum: '10', style: 'forum' }).setupGameTopicPreviews(), false);
+    assert.equal(setup(t, { forum: '10', previewsEnabled: false }).setupGameTopicPreviews(), false);
 });
 
 test('cover list mode is configured by the Enhanced menu and lazily renders Steam data', async t => {

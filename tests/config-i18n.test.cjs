@@ -55,10 +55,8 @@ test('settings are self-contained, vanilla and include one mention field plus al
     assert.ok(ctx.document.querySelector('.rin-help-link svg'));
     assert.equal(ctx.document.querySelector('[data-originalValue]'), null);
     const previews = ctx.document.getElementById('rin-preview-settings');
-    assert.equal(previews.tagName, 'DETAILS');
-    assert.equal(previews.open, true);
-    assert.ok(previews.querySelector(':scope > summary[data-i18n="previews"]'));
-    for (const id of ['topic_preview', 'post_preview', 'profile_preview', 'topic_preview_timeout']) {
+    assert.ok(previews.querySelector('#previews_enabled'));
+    for (const id of ['previews_enabled', 'topic_preview', 'post_preview', 'profile_preview', 'topic_preview_timeout']) {
         assert.ok(previews.contains(ctx.document.getElementById(id)), id);
     }
 });
@@ -140,10 +138,19 @@ test('dependent settings are grouped as trees while AppID search stays independe
     change(ctx, 'special_search', true);
     assert.ok([...searchChildren.querySelectorAll('[data-search-option]:not([need-connected])')].every(input => !input.disabled));
 
+    const previewChildren = ctx.document.getElementById('rin-preview-children');
+    change(ctx, 'previews_enabled', false);
+    assert.ok([...previewChildren.querySelectorAll('[data-option]')].every(input => input.disabled));
+    change(ctx, 'previews_enabled', true);
+    assert.equal(ctx.document.getElementById('topic_preview').disabled, false);
+    assert.equal(ctx.document.getElementById('post_preview').disabled, false);
+    assert.equal(ctx.document.getElementById('profile_preview').disabled, false);
+    assert.equal(ctx.document.getElementById('topic_preview_timeout').disabled, false);
+
     const topicChildren = ctx.document.getElementById('topic_preview').closest('.rin-setting').nextElementSibling;
     assert.ok(topicChildren.classList.contains('rin-setting-children'));
-    assert.ok(ctx.document.getElementById('cover_view_mode').closest('.rin-setting-grandchildren'));
-    assert.ok(ctx.document.getElementById('topic_preview_option').closest('.rin-setting-grandchildren'));
+    assert.ok(ctx.document.getElementById('cover_view_mode').closest('#rin-topic-style-children'));
+    assert.ok(ctx.document.getElementById('topic_preview_option').closest('#rin-topic-style-children'));
     change(ctx, 'topic_preview', true);
     change(ctx, 'topic_preview_style', 'forum');
     assert.equal(ctx.document.getElementById('topic_preview_option').disabled, false);
@@ -153,6 +160,19 @@ test('dependent settings are grouped as trees while AppID search stays independe
     assert.equal(ctx.document.getElementById('cover_view_mode').disabled, false);
     assert.ok(ctx.document.getElementById('dynamic_content').closest('.rin-setting-children'));
     assert.ok(ctx.document.getElementById('apply_in_scs').closest('.rin-setting-children'));
+
+    for (const childrenId of ['rin-dynamic-children', 'rin-preview-children', 'rin-topic-preview-children',
+        'rin-topic-style-children', 'rin-scs-filter-children', 'rin-search-children']) {
+        const children = ctx.document.getElementById(childrenId);
+        const toggle = ctx.document.querySelector(`[aria-controls="${childrenId}"]`);
+        assert.ok(toggle, childrenId);
+        toggle.click();
+        assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+        assert.equal(children.hidden, true);
+        toggle.click();
+        assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+        assert.equal(children.hidden, false);
+    }
 });
 
 test('AppID search is opt-in, independent of enhanced search and login, and saves a boolean', t => {

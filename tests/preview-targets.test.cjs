@@ -6,14 +6,14 @@ const { loadFunctions } = require('../test-support/load-functions.cjs');
 const base = 'https://cs.rin.ru/forum/';
 const post = (id, marker = '', body = `Post ${id}`) => `<table class="tablebg"><tbody><tr><td>${marker}<a name="p${id}"></a></td></tr><tr><td><div class="postbody">${body}</div></td></tr></tbody></table>`;
 
-function setup(t, html, option, posts) {
+function setup(t, html, option, posts, previewsEnabled = true) {
     const dom = new JSDOM(html, { url: `${base}viewtopic.php?t=1` });
     t.after(() => dom.window.close());
     const timers = [];
     const requests = [];
     const ctx = {
         window: dom.window, document: dom.window.document, URL, URLSearchParams,
-        FORUM_BASE_URL: base, options: { topic_preview: true, post_preview: true, topic_preview_option: option, topic_preview_timeout: 0 },
+        FORUM_BASE_URL: base, options: { previews_enabled: previewsEnabled, topic_preview: true, post_preview: true, topic_preview_option: option, topic_preview_timeout: 0 },
         setTimeout: callback => timers.push(callback), clearTimeout: () => {},
         fetchForumDocument: async link => {
             requests.push(link);
@@ -85,4 +85,13 @@ test('the settings checkbox and the visible preview use distinct IDs', async t =
     assert.equal(ctx.document.getElementById('topic_preview').tagName, 'INPUT');
     assert.equal(ctx.document.getElementById('topic_preview').childElementCount, 0);
     assert.equal(ctx.document.getElementById('rin-topic-preview').tagName, 'DIV');
+});
+
+test('the preview master switch disables topic and post previews without changing their settings', async t => {
+    const fixture = '<a id="target" class="topictitle" href="./viewtopic.php?t=42">Topic</a>';
+    const { ctx, hover, requests } = setup(t, fixture, 0, post(100), false);
+    assert.equal(ctx.options.topic_preview, true);
+    assert.equal(ctx.options.post_preview, true);
+    assert.equal(await hover(), undefined);
+    assert.equal(requests.length, 0);
 });

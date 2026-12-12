@@ -28,6 +28,7 @@
         "script_paused": "Enhancements will be paused after saving.",
         "signin_required": "Sign in to the forum to use this option.",
         "dynamic_required": "Enable live forum updates to use this option.",
+        "previews_required": "Enable previews to edit these options.",
         "enhanced_search_required": "Enable enhanced search to edit these defaults.",
         "topic_preview_required": "Enable topic previews to edit these options.",
         "cover_preview_required": "Choose the Steam cover preview style first.",
@@ -73,6 +74,8 @@
         "collapse_quotes": "Collapse quotes by default",
         "show_all_spoilers": "Open all spoilers",
         "previews": "Previews",
+        "previews_enabled_help": "Disable every topic, post and profile preview at once.",
+        "toggle_children": "Toggle child settings",
         "topic_preview": "Preview topics on hover",
         "topic_preview_style": "Topic preview style",
         "topic_preview_style_help": "Steam styles are available in game forums 10 and 22.",
@@ -167,6 +170,7 @@
         "script_paused": "После сохранения улучшения будут приостановлены.",
         "signin_required": "Войдите на форум, чтобы использовать эту настройку.",
         "dynamic_required": "Сначала включите обновление данных форума.",
+        "previews_required": "Сначала включите предпросмотр.",
         "enhanced_search_required": "Сначала включите улучшенный поиск.",
         "topic_preview_required": "Сначала включите предпросмотр тем.",
         "cover_preview_required": "Сначала выберите стиль обложки Steam.",
@@ -212,6 +216,8 @@
         "collapse_quotes": "Сворачивать цитаты по умолчанию",
         "show_all_spoilers": "Раскрывать все спойлеры",
         "previews": "Предпросмотр",
+        "previews_enabled_help": "Отключить сразу все предпросмотры тем, сообщений и профилей.",
+        "toggle_children": "Показать или скрыть дочерние настройки",
         "topic_preview": "Предпросмотр тем при наведении",
         "topic_preview_style": "Стиль предпросмотра темы",
         "topic_preview_style_help": "Стили Steam доступны в игровых разделах 10 и 22.",
@@ -292,7 +298,7 @@
         display_ajax_loader: true, custom_tags: true, add_small_shoutbox: true,
         add_users_tag: true, show_all_spoilers: false, add_link_quote: true,
         quick_reply: true, collapse_quotes: false, colorize_friends_me: 3, change_topic_link: 0,
-        topic_preview: false, topic_preview_style: 'forum', cover_view_mode: 'hover',
+        previews_enabled: true, topic_preview: false, topic_preview_style: 'forum', cover_view_mode: 'hover',
         topic_preview_option: 0, topic_preview_timeout: 5,
         post_preview: false, profile_preview: false, special_search: true, appid_search: false,
         hide_scs: 0, apply_in_scs: false, title_format: '%C %S - %T',
@@ -415,16 +421,18 @@
         root.querySelectorAll('[data-option], [data-search-option]').forEach(input => {
             const needsAccount = input.getAttribute('need-connected') === 'true' && !connected;
             const needsDynamic = input.id === 'dynamic_content' && !control('dynamic_function').checked;
+            const needsPreviewMaster = input.id !== 'previews_enabled' && Boolean(input.closest('#rin-preview-children')) && !control('previews_enabled').checked;
             const needsPreview = ['topic_preview_style', 'cover_view_mode', 'topic_preview_option'].includes(input.id) && !control('topic_preview').checked;
             const needsCover = input.id === 'cover_view_mode' && control('topic_preview_style').value !== 'cover';
             const needsForumPreview = input.id === 'topic_preview_option' && control('topic_preview_style').value !== 'forum';
             const needsSearch = input.hasAttribute('data-search-option') && !control('special_search').checked;
             const needsScsFilter = input.id === 'apply_in_scs' && Number(control('hide_scs').value) === 0;
-            input.disabled = needsAccount || needsDynamic || needsPreview || needsCover || needsForumPreview || needsSearch || needsScsFilter;
+            input.disabled = needsAccount || needsDynamic || needsPreviewMaster || needsPreview || needsCover || needsForumPreview || needsSearch || needsScsFilter;
             const row = input.closest('.rin-setting');
             if (row) row.dataset.rinDisabled = String(input.disabled);
             const hint = input.getAttribute('aria-describedby');
             input.title = needsAccount ? translate('signin_required') : needsDynamic ? translate('dynamic_required') :
+                needsPreviewMaster ? translate('previews_required') :
                 needsSearch ? translate('enhanced_search_required') : needsPreview ? translate('topic_preview_required') :
                 needsCover ? translate('cover_preview_required') : needsForumPreview ? translate('forum_preview_required') :
                 needsScsFilter ? translate('scs_filter_required') :
@@ -591,6 +599,14 @@
                 if (event.key === 'Home') next = 0;
                 if (event.key === 'End') next = tabs.length - 1;
                 if (next !== undefined) { event.preventDefault(); selectPanel(tabs[next].dataset.panel, true); }
+            }, listenerOptions);
+        });
+        root.querySelectorAll('.rin-tree-toggle').forEach(button => {
+            button.addEventListener('click', () => {
+                const children = control(button.getAttribute('aria-controls'));
+                const expanded = button.getAttribute('aria-expanded') !== 'false';
+                button.setAttribute('aria-expanded', String(!expanded));
+                if (children) children.hidden = expanded;
             }, listenerOptions);
         });
         const onInput = event => {
