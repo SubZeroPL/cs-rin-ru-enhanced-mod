@@ -54,6 +54,13 @@ test('settings are self-contained, vanilla and include one mention field plus al
     assert.ok(ctx.document.querySelector('#rin-config-close svg'));
     assert.ok(ctx.document.querySelector('.rin-help-link svg'));
     assert.equal(ctx.document.querySelector('[data-originalValue]'), null);
+    const previews = ctx.document.getElementById('rin-preview-settings');
+    assert.equal(previews.tagName, 'DETAILS');
+    assert.equal(previews.open, true);
+    assert.ok(previews.querySelector(':scope > summary[data-i18n="previews"]'));
+    for (const id of ['topic_preview', 'post_preview', 'profile_preview', 'topic_preview_timeout']) {
+        assert.ok(previews.contains(ctx.document.getElementById(id)), id);
+    }
 });
 
 test('Russian covers every labeled text and language changes are immediate and reversible', async t => {
@@ -136,6 +143,14 @@ test('dependent settings are grouped as trees while AppID search stays independe
     const topicChildren = ctx.document.getElementById('topic_preview').closest('.rin-setting').nextElementSibling;
     assert.ok(topicChildren.classList.contains('rin-setting-children'));
     assert.ok(ctx.document.getElementById('cover_view_mode').closest('.rin-setting-grandchildren'));
+    assert.ok(ctx.document.getElementById('topic_preview_option').closest('.rin-setting-grandchildren'));
+    change(ctx, 'topic_preview', true);
+    change(ctx, 'topic_preview_style', 'forum');
+    assert.equal(ctx.document.getElementById('topic_preview_option').disabled, false);
+    assert.equal(ctx.document.getElementById('cover_view_mode').disabled, true);
+    change(ctx, 'topic_preview_style', 'cover');
+    assert.equal(ctx.document.getElementById('topic_preview_option').disabled, true);
+    assert.equal(ctx.document.getElementById('cover_view_mode').disabled, false);
     assert.ok(ctx.document.getElementById('dynamic_content').closest('.rin-setting-children'));
     assert.ok(ctx.document.getElementById('apply_in_scs').closest('.rin-setting-children'));
 });
