@@ -1,10 +1,16 @@
 {
     "name": "cs-rin-ru-enhanced-mod",
-    "version": "0.4.6",
+    "version": "2.0.0-beta.17",
     "description": "Enhance your experience at CS.RIN.RU",
     "main": "cs-rin-ru-enhanced-mod.user.js",
     "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1"
+        "build": "node scripts/build.cjs",
+        "build:check": "node scripts/build.cjs --check",
+        "lint": "eslint cs-rin-ru-enhanced-mod.user.js config.js src/*.js scripts/*.cjs test-support/*.cjs tests/*.test.cjs",
+        "test": "npm run build:check && node --test tests/*.test.cjs"
+    },
+    "engines": {
+        "node": ">=18"
     },
     "repository": {
         "type": "git",
@@ -17,7 +23,7 @@
     },
     "homepage": "https://github.com/SubZeroPL/cs-rin-ru-enhanced-mod#readme",
     "devDependencies": {
-        "eslint": "^7.30.0",
-        "jquery": "^3.6.0"
+        "eslint": "^8.57.1",
+        "jsdom": "^26.1.0"
     }
 }
