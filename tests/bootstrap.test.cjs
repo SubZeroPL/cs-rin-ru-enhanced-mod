@@ -311,6 +311,17 @@ test('complete Russian connected bootstrap loads bundled settings, icons, transl
     ctx.verifyClean();
 });
 
+test('Steam preview styles survive the complete top-to-bottom userscript initialization', async t => {
+    const ctx = await boot(t, { options: {
+        topic_preview: true, topic_preview_style: 'cover', cover_view_mode: 'hover',
+    } });
+    assert.equal(typeof ctx.window.setupGameTopicPreviews, 'function');
+    assert.ok(ctx.document.getElementById('configButton'));
+    assert.ok(ctx.document.getElementById('rin-chat-toggle'));
+    assert.ok(ctx.document.getElementById('searchBar'));
+    ctx.verifyClean();
+});
+
 test('complete bootstrap chat uses the native DOM without an iframe and preserves language', async t => {
     const ctx = await boot(t);
     const button = ctx.document.getElementById('rin-chat-toggle');

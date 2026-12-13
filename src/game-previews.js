@@ -1,8 +1,10 @@
 /* exported setupGameTopicPreviews */
+/* eslint-disable no-undef */
 // Compact integration inspired by the MIT-licensed GreasyFork scripts 560361 and 580613.
 const GAME_PREVIEW_FORUMS = new Set(['10', '22']);
 const GAME_PREVIEW_CACHE_KEY = 'rin-enhanced:game-previews:v1';
 const GAME_PREVIEW_CACHE_TTL = 24 * 60 * 60 * 1000;
+const GAME_PREVIEW_NOT_FOUND = 'RIN_GAME_PREVIEW_NOT_FOUND';
 const gamePreviewBindings = new WeakMap();
 const gamePreviewRequests = new Map();
 let gamePreviewCache;
@@ -107,7 +109,11 @@ async function fetchGamePreview(source) {
     try { appId = firstPostSteamAppId(await fetchForumDocument(source.url)); }
     catch (error) { console.warn('CS.RIN.RU Enhanced: topic AppID lookup failed', error); }
     appId ||= await searchSteamAppId(source.title);
-    if (!/^[1-9]\d*$/.test(appId || '')) throw new Error(rinText('Steam game not found'));
+    if (!/^[1-9]\d*$/.test(appId || '')) {
+        const error = new Error(rinText('Steam game not found'));
+        error.code = GAME_PREVIEW_NOT_FOUND;
+        throw error;
+    }
     const [detailsResponse, reviewsResponse] = await Promise.all([
         requestGamePreviewJson(`https://store.steampowered.com/api/appdetails?appids=${appId}&l=english&cc=US`),
         requestGamePreviewJson(`https://store.steampowered.com/appreviews/${appId}?json=1&language=all&purchase_type=all&num_per_page=0`)
@@ -241,12 +247,25 @@ function hideGamePreview() {
     gamePreviewHideTimer = setTimeout(() => { if (gamePreviewTip) gamePreviewTip.hidden = true; }, 120);
 }
 
+function useNativeTopicPreview(source, replay = false) {
+    gamePreviewBindings.set(source.link, 'forum');
+    if (typeof previewElement !== 'function' || typeof getTopicPreviewLink !== 'function' || typeof getTopicPreviewIndex !== 'function') return false;
+    const link = getTopicPreviewLink(source.link);
+    if (!link) return false;
+    previewElement(source.link, link, getTopicPreviewIndex);
+    if (replay) source.link.dispatchEvent(new Event('mouseover', { bubbles: true }));
+    return true;
+}
+
 function bindGamePreview(source, style) {
     const current = gamePreviewBindings.get(source.link);
     if (current === style) return;
     gamePreviewBindings.set(source.link, style);
     let timer;
+    let active = false;
     source.link.addEventListener('mouseenter', () => {
+        if (gamePreviewBindings.get(source.link) !== style) return;
+        active = true;
         clearTimeout(gamePreviewHideTimer);
         clearTimeout(timer);
         timer = setTimeout(async () => {
@@ -257,17 +276,22 @@ function bindGamePreview(source, style) {
             positionGamePreview(source.link);
             try {
                 const data = await loadGamePreview(source);
-                if (!source.link.matches(':hover') && document.activeElement !== source.link) return;
+                if (!active && document.activeElement !== source.link) { tip.hidden = true; return; }
                 tip.replaceChildren(style === 'steam' ? renderSteamPreview(data) : renderCoverPreview(data));
             } catch (error) {
+                if (error.code === GAME_PREVIEW_NOT_FOUND && useNativeTopicPreview(source, active)) {
+                    tip.hidden = true;
+                    return;
+                }
+                if (!active && document.activeElement !== source.link) { tip.hidden = true; return; }
                 tip.textContent = error.message || rinText('Steam details unavailable');
             }
             positionGamePreview(source.link);
         }, Math.max(0, Number(options.topic_preview_timeout) || 0) * 1000);
     });
-    source.link.addEventListener('mouseleave', () => { clearTimeout(timer); hideGamePreview(); });
+    source.link.addEventListener('mouseleave', () => { active = false; clearTimeout(timer); hideGamePreview(); });
     source.link.addEventListener('focus', () => source.link.dispatchEvent(new Event('mouseenter')));
-    source.link.addEventListener('blur', hideGamePreview);
+    source.link.addEventListener('blur', () => { active = false; hideGamePreview(); });
 }
 
 function loadGameGridCard(card, source) {
@@ -277,6 +301,14 @@ function loadGameGridCard(card, source) {
         if (card.isConnected) card.replaceChildren(renderCoverPreview(data, source.url));
         card.dataset.rinLoaded = 'done';
     }).catch(error => {
+        if (error.code === GAME_PREVIEW_NOT_FOUND) {
+            source.row.classList.remove('rin-game-source-row');
+            useNativeTopicPreview(source);
+            const grid = card.parentElement;
+            card.remove();
+            if (grid && !grid.children.length) grid.remove();
+            return;
+        }
         card.dataset.rinLoaded = 'error';
         card.textContent = error.message || rinText('Steam details unavailable');
     });
@@ -360,3 +392,5 @@ function setupGameTopicPreviews(root = document) {
         .forEach(source => bindGamePreview(source, style));
     return true;
 }
+
+/* eslint-enable no-undef */

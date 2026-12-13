@@ -39,6 +39,7 @@ ${read('src/game-previews.js')}
 ${read('src/live-features.js')}
 ${read('src/quote-extras.js')}
 ${read('src/chat-runtime.js')}
+${read('src/init.js')}
 ${end}
 `;
 const built = source.trimEnd() + '\n\n' + assets;

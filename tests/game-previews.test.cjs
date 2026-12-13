@@ -8,16 +8,17 @@ const { JSDOM } = require('jsdom');
 const code = readFileSync(join(__dirname, '../src/game-previews.js'), 'utf8');
 const base = 'https://cs.rin.ru/forum/';
 
-function setup(t, { forum = '10', style = 'cover', mode = 'list', previewsEnabled = true } = {}) {
+function setup(t, { forum = '10', style = 'cover', mode = 'list', previewsEnabled = true, gameFound = true } = {}) {
     const dom = new JSDOM('<table id="topics"><tbody><tr><td><a class="topictitle" href="./viewtopic.php?f=' + forum + '&t=42">[Info] Valheim</a></td></tr></tbody></table>', {
         url: `${base}viewforum.php?f=${forum}`, pretendToBeVisual: true,
     });
     t.after(() => dom.window.close());
     const { window } = dom;
     const topic = new window.DOMParser().parseFromString(
-        '<table><tr><td><div class="postbody"><a href="https://store.steampowered.com/app/892970/">Steam</a></div></td></tr></table>',
+        `<table><tr><td><div class="postbody">${gameFound ? '<a href="https://store.steampowered.com/app/892970/">Steam</a>' : 'Forum announcement'}</div></td></tr></table>`,
         'text/html');
     const requests = [];
+    const previewCalls = [];
     const context = {
         window, document: window.document, navigator: window.navigator, Event: window.Event,
         URL, URLSearchParams, console, Date, Promise, Map, Set, WeakMap,
@@ -34,6 +35,7 @@ function setup(t, { forum = '10', style = 'cover', mode = 'list', previewsEnable
         fetchForumDocument: async () => topic,
         requestExternalText: async url => {
             requests.push(url);
+            if (url.includes('/api/storesearch/')) return JSON.stringify({ items: gameFound ? [{ id: 892970, name: 'Valheim' }] : [] });
             if (url.includes('/api/appdetails')) return JSON.stringify({ 892970: { success: true, data: {
                 name: 'Valheim', short_description: 'A brutal exploration game.',
                 header_image: 'https://cdn.example/header.jpg', capsule_imagev5: 'https://cdn.example/cover.jpg',
@@ -45,15 +47,26 @@ function setup(t, { forum = '10', style = 'cover', mode = 'list', previewsEnable
             throw new Error(`Unexpected request: ${url}`);
         },
         GM_getValue: () => ({}), GM_setValue: () => {}, GM_addStyle: () => {},
+        previewElement: (...args) => previewCalls.push(args),
+        getTopicPreviewLink: link => link.href,
+        getTopicPreviewIndex: () => 0,
         rinText: value => value,
     };
     vm.createContext(context);
     vm.runInContext(code, context);
-    return { ...context, requests };
+    return { ...context, runtime: context, requests, previewCalls };
 }
 
 const flush = async () => {
     for (let index = 0; index < 8; index++) await new Promise(resolve => setImmediate(resolve));
+};
+
+const waitFor = async predicate => {
+    for (let index = 0; index < 50; index++) {
+        if (predicate()) return;
+        await new Promise(resolve => setImmediate(resolve));
+    }
+    assert.fail('Timed out waiting for the preview state');
 };
 
 test('Steam preview styles only take over game forums 10 and 22', t => {
@@ -95,4 +108,42 @@ test('rich Steam cards include details, review text and the expected actions', t
     assert.match(card.textContent, /A brutal exploration game/);
     assert.deepEqual([...card.querySelectorAll('.rin-steam-preview-actions a')].map(link => link.textContent),
         ['Open on Steam', 'SteamDB', 'Open topic']);
+});
+
+test('non-game topics fall back to the native forum preview in hover and grid modes', async t => {
+    const hover = setup(t, { mode: 'hover', gameFound: false });
+    hover.setupGameTopicPreviews();
+    hover.document.querySelector('.topictitle').dispatchEvent(new hover.window.MouseEvent('mouseenter'));
+    await waitFor(() => hover.previewCalls.length === 1);
+    assert.equal(hover.previewCalls.length, 1);
+    assert.equal(hover.document.getElementById('rin-game-preview').hidden, true);
+
+    const grid = setup(t, { mode: 'grid', gameFound: false });
+    grid.setupGameTopicPreviews();
+    const row = grid.document.querySelector('tr');
+    grid.document.querySelector('.rin-game-grid-card').dispatchEvent(new grid.window.MouseEvent('mouseenter'));
+    await waitFor(() => grid.previewCalls.length === 1);
+    assert.equal(row.classList.contains('rin-game-source-row'), false);
+    assert.equal(grid.document.getElementById('rin-game-grid'), null);
+    assert.equal(grid.previewCalls.length, 1);
+});
+
+test('leaving during an async Steam lookup always hides the loading tip', async t => {
+    const ctx = setup(t, { mode: 'hover' });
+    let resolveDetails;
+    const details = new Promise(resolve => { resolveDetails = resolve; });
+    const originalRequest = ctx.requestExternalText;
+    ctx.runtime.requestExternalText = url => url.includes('/api/appdetails') ? details : originalRequest(url);
+    ctx.setupGameTopicPreviews();
+    const link = ctx.document.querySelector('.topictitle');
+    link.dispatchEvent(new ctx.window.MouseEvent('mouseenter'));
+    while (!resolveDetails || !ctx.document.getElementById('rin-game-preview')) await new Promise(resolve => setImmediate(resolve));
+    assert.equal(ctx.document.getElementById('rin-game-preview').textContent, 'Loading...');
+    link.dispatchEvent(new ctx.window.MouseEvent('mouseleave'));
+    resolveDetails(JSON.stringify({ 892970: { success: true, data: {
+        name: 'Valheim', short_description: '', header_image: '', capsule_imagev5: '',
+        release_date: { date: '' }, genres: [], screenshots: [],
+    } } }));
+    await flush();
+    assert.equal(ctx.document.getElementById('rin-game-preview').hidden, true);
 });
