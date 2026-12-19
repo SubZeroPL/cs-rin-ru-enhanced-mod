@@ -26,7 +26,7 @@ Official forum topic: https://cs.rin.ru/forum/viewtopic.php?f=14&t=75717
 - Option to enable/disable whole script (script_enabled). Click Save changes to apply the switch and reload the forum page. Settings remain accessible while enhancements are disabled, so the script can be enabled again.
 - Option for custom title formatting (title_format).
 - One custom mention format (mentioning), used in both the quick reply panel and the full editor. Use `%m` for the username, `%u` for the profile URL and `%p` for the post URL. The default is `[b][url=%u]%m[/url][/b], [url=%p]post[/url]`: a bold, clickable name followed by a link to the post. Edit the template to choose what is included, or leave the field empty to disable mentions.
-- Topic previews are configured entirely from the Enhanced settings window. Choose the native forum-content preview everywhere, or Steam cover / detailed Steam cards in the game forums `f=10` and `f=22`. Cover previews can appear on hover, as a list, or as a grid. The delay accepts fractional values such as `0.05` seconds.
+- Topic previews are configured entirely from the Enhanced settings window. Choose the native forum-content preview everywhere, or Steam details in the game forums `f=10` and `f=22`. Steam previews can appear as detailed hover cards, a cover list, or a cover grid. The delay accepts fractional values such as `0.05` seconds.
 - Add missing SteamDB links to older posts using the forum's `SteamDB Page:` label (steam_db_link). Existing SteamDB links are preserved without duplication.
 - Add a native Main game topic link to the topic-tools row in Steam Content Sharing, using the first post's Steam AppID and the forum's `/app/{appid}` route (scs_main_topic_link).
 - Copy the link of a message (copy_link_button).
@@ -46,8 +46,7 @@ Official forum topic: https://cs.rin.ru/forum/viewtopic.php?f=14&t=75717
 - Colorize your friends for easy recognition (colorize_friends_me).
 - Add a button to access your profile (add_profile_button).
 - Verification that the user is connected or not. If he is not, he disables the functions that need to be connected.
-- Adds a special search bar configurable in settings, with topic/forum searches available even when arriving through a direct post link (special_search)
-- Optional Steam AppID field beside the header search controls (appid_search, off by default). Enable Show Steam AppID search in Settings → Search, save, then enter a numeric AppID and press Enter to open `/app/{appid}` on the current site. Works independently of enhanced search and uses the forum's native input style without adding another Search button.
+- Adds a special search bar configurable in settings, with topic/forum searches available even when arriving through a direct post link (special_search). Its optional AppID redirect (`appid_redirect`) opens a numeric query through `/app/{appid}` on the current site; non-numeric queries keep using the normal enhanced-search settings.
 
 ## 🧑‍🤝‍🧑 Other related projects
 - [CS.RIN.RU-Enhanced-external](https://github.com/Altansar69/CS.RIN.RU-Enhanced-external) - Other script containing everything related to cs.rin.ru but acting on other sites (Steam, SteamDB etc...)

@@ -31,7 +31,7 @@
         "previews_required": "Enable previews to edit these options.",
         "enhanced_search_required": "Enable enhanced search to edit these defaults.",
         "topic_preview_required": "Enable topic previews to edit these options.",
-        "cover_preview_required": "Choose the Steam cover preview style first.",
+        "cover_preview_required": "Choose the Steam details preview style first.",
         "forum_preview_required": "Choose the Forum content preview style first.",
         "scs_filter_required": "Choose an SCS filter first.",
         "general": "General",
@@ -78,9 +78,8 @@
         "toggle_children": "Toggle child settings",
         "topic_preview": "Preview topics on hover",
         "topic_preview_style": "Topic preview style",
-        "topic_preview_style_help": "Steam styles are available in game forums 10 and 22.",
+        "topic_preview_style_help": "Steam details are available in game forums 10 and 22.",
         "topic_preview_style_forum": "Forum content",
-        "topic_preview_style_cover": "Steam cover",
         "topic_preview_style_steam": "Steam details",
         "cover_view_mode": "Cover layout in game forums",
         "cover_view_mode_hover": "Hover card",
@@ -117,8 +116,8 @@
         "add_small_shoutbox": "Compact chat panel",
         "add_users_tag": "Show Steam user tags",
         "special_search": "Enable enhanced search",
-        "appid_search": "Show Steam AppID search",
-        "appid_search_help": "Enter a numeric Steam AppID to open its page on the forum.",
+        "appid_redirect": "Open numeric searches as Steam AppIDs",
+        "appid_redirect_help": "A numeric query opens /app/{appid}; other queries use the normal enhanced search.",
         "searchTermsSpecificity": "Match search terms",
         "searchTermsSpecificity_any": "Any term",
         "searchTermsSpecificity_all": "All terms",
@@ -173,7 +172,7 @@
         "previews_required": "Сначала включите предпросмотр.",
         "enhanced_search_required": "Сначала включите улучшенный поиск.",
         "topic_preview_required": "Сначала включите предпросмотр тем.",
-        "cover_preview_required": "Сначала выберите стиль обложки Steam.",
+        "cover_preview_required": "Сначала выберите стиль подробностей Steam.",
         "forum_preview_required": "Сначала выберите стиль предпросмотра содержимого форума.",
         "scs_filter_required": "Сначала выберите фильтр SCS.",
         "general": "Основное",
@@ -220,9 +219,8 @@
         "toggle_children": "Показать или скрыть дочерние настройки",
         "topic_preview": "Предпросмотр тем при наведении",
         "topic_preview_style": "Стиль предпросмотра темы",
-        "topic_preview_style_help": "Стили Steam доступны в игровых разделах 10 и 22.",
+        "topic_preview_style_help": "Подробности Steam доступны в игровых разделах 10 и 22.",
         "topic_preview_style_forum": "Содержимое форума",
-        "topic_preview_style_cover": "Обложка Steam",
         "topic_preview_style_steam": "Подробности Steam",
         "cover_view_mode": "Вид обложек в игровых разделах",
         "cover_view_mode_hover": "Карточка при наведении",
@@ -259,8 +257,8 @@
         "add_small_shoutbox": "Компактная панель чата",
         "add_users_tag": "Показывать пользовательские метки Steam",
         "special_search": "Включить расширенный поиск",
-        "appid_search": "Показывать поиск по Steam AppID",
-        "appid_search_help": "Введите числовой Steam AppID, чтобы открыть его страницу на форуме.",
+        "appid_redirect": "Открывать числовые запросы как Steam AppID",
+        "appid_redirect_help": "Числовой запрос открывает /app/{appid}; остальные запросы используют обычный расширенный поиск.",
         "searchTermsSpecificity": "Совпадение поисковых слов",
         "searchTermsSpecificity_any": "Любое слово",
         "searchTermsSpecificity_all": "Все слова",
@@ -300,7 +298,7 @@
         quick_reply: true, collapse_quotes: false, colorize_friends_me: 3, change_topic_link: 0,
         previews_enabled: true, topic_preview: false, topic_preview_style: 'forum', cover_view_mode: 'hover',
         topic_preview_option: 0, topic_preview_timeout: 5,
-        post_preview: false, profile_preview: false, special_search: true, appid_search: false,
+        post_preview: false, profile_preview: false, special_search: true, appid_redirect: false,
         hide_scs: 0, apply_in_scs: false, title_format: '%C %S - %T',
         special_search_parameter: {
             searchTermsSpecificity: 'any', searchSubforums: true, sortResultsBy: 't',
@@ -390,8 +388,14 @@
     function setOptions(settings = {}) {
         if (!root) init();
         if (!root) return;
-        savedOptions = { ...DEFAULTS, ...settings,
-            special_search_parameter: { ...DEFAULTS.special_search_parameter, ...settings.special_search_parameter } };
+        const migrated = { ...settings };
+        if (!Object.hasOwn(migrated, 'appid_redirect') && Object.hasOwn(migrated, 'appid_search')) {
+            migrated.appid_redirect = Boolean(migrated.appid_search);
+        }
+        delete migrated.appid_search;
+        if (migrated.topic_preview_style === 'cover') migrated.topic_preview_style = 'steam';
+        savedOptions = { ...DEFAULTS, ...migrated,
+            special_search_parameter: { ...DEFAULTS.special_search_parameter, ...migrated.special_search_parameter } };
         writeOptions(savedOptions);
         baseline = readOptions();
         statusKey = null;
@@ -423,9 +427,9 @@
             const needsDynamic = input.id === 'dynamic_content' && !control('dynamic_function').checked;
             const needsPreviewMaster = input.id !== 'previews_enabled' && Boolean(input.closest('#rin-preview-children')) && !control('previews_enabled').checked;
             const needsPreview = ['topic_preview_style', 'cover_view_mode', 'topic_preview_option'].includes(input.id) && !control('topic_preview').checked;
-            const needsCover = input.id === 'cover_view_mode' && control('topic_preview_style').value !== 'cover';
+            const needsCover = input.id === 'cover_view_mode' && control('topic_preview_style').value !== 'steam';
             const needsForumPreview = input.id === 'topic_preview_option' && control('topic_preview_style').value !== 'forum';
-            const needsSearch = input.hasAttribute('data-search-option') && !control('special_search').checked;
+            const needsSearch = (input.hasAttribute('data-search-option') || input.hasAttribute('data-requires-search')) && !control('special_search').checked;
             const needsScsFilter = input.id === 'apply_in_scs' && Number(control('hide_scs').value) === 0;
             input.disabled = needsAccount || needsDynamic || needsPreviewMaster || needsPreview || needsCover || needsForumPreview || needsSearch || needsScsFilter;
             const row = input.closest('.rin-setting');

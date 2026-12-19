@@ -313,7 +313,7 @@ test('complete Russian connected bootstrap loads bundled settings, icons, transl
 
 test('Steam preview styles survive the complete top-to-bottom userscript initialization', async t => {
     const ctx = await boot(t, { options: {
-        topic_preview: true, topic_preview_style: 'cover', cover_view_mode: 'hover',
+        topic_preview: true, topic_preview_style: 'steam', cover_view_mode: 'hover',
     } });
     assert.equal(typeof ctx.window.setupGameTopicPreviews, 'function');
     assert.ok(ctx.document.getElementById('configButton'));
@@ -401,11 +401,12 @@ test('native chat page never adds another compact chat toggle', async t => {
     ctx.verifyClean();
 });
 
-test('the AppID option starts independently of enhanced search and respects the master switch', async t => {
+test('the legacy AppID option migrates into enhanced search without creating a second field', async t => {
     for (const enabled of [false, true]) {
         const ctx = await boot(t, { options: { script_enabled: enabled, appid_search: true, special_search: false } });
-        assert.equal(Boolean(ctx.document.getElementById('rin-appid-search')), enabled);
-        assert.equal(ctx.document.getElementById('appid_search').checked, true);
+        assert.equal(ctx.document.getElementById('rin-appid-search'), null);
+        assert.equal(ctx.document.getElementById('appid_redirect').checked, true);
+        assert.equal(ctx.document.getElementById('appid_redirect').disabled, true);
         assert.equal(ctx.document.getElementById('searchBar'), null);
         ctx.verifyClean();
     }

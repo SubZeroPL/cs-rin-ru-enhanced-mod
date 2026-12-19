@@ -130,6 +130,24 @@ test('topic, forum and global search preserve options and encode terms and autho
     }
 });
 
+test('numeric enhanced searches can redirect through the AppID route without changing other searches', t => {
+    const enabled = setup(t, title() + fields);
+    enabled.options.appid_redirect = true;
+    enabled.document.getElementById('searchBar').value = '000730';
+    enabled.searchURL();
+    assert.equal(enabled.window.location.href, 'https://cs.rin.ru/app/730');
+
+    for (const [query, redirect] of [['730', false], ['Valheim', true]]) {
+        const ctx = setup(t, title() + fields);
+        ctx.options.appid_redirect = redirect;
+        ctx.document.getElementById('searchBar').value = query;
+        ctx.searchURL();
+        const url = new URL(ctx.window.location.href);
+        assert.equal(url.pathname, '/forum/search.php');
+        assert.equal(url.searchParams.get('keywords'), query);
+    }
+});
+
 test('button and Enter use fresh context; missing selected scopes notify without navigating', async t => {
     for (const event of ['click', 'Enter']) {
         const ctx = setup(t, menu + title());

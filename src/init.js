@@ -10,7 +10,7 @@ if (options.script_enabled) {
         .rin-loading { position:fixed;width:40px;height:40px;opacity:.5;z-index:2147483647;pointer-events:none; }
         .rin-page-nav { position:sticky;top:0;z-index:900;width:500px;max-width:100%;font-size:1em; }
         .rin-friend-action { margin-top:6px; }
-        a.rin-friend-button { display:inline-block; }
+        a.rin-friend-button { display:inline-flex; }
         .rin-action-feedback { animation:rin-feedback-fade .4s 2s forwards; }
         @keyframes rin-feedback-fade { to { opacity:0; } }
         .rin-special-search { position:relative;display:inline-block; }
@@ -34,7 +34,6 @@ if (options.script_enabled) {
     changeColorOfNewMessage();
     colorizeThePages();
     void specialSearch();
-    setupAppIdSearch();
     void setupScsMainTopicLink();
 }
 

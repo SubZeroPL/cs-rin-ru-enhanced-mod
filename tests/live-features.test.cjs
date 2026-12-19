@@ -108,8 +108,9 @@ test('friend links use native confirmation routes, encode names and never make r
     assert.equal(links[0].textContent, 'Add friend');
     assert.equal(links[1].textContent, 'Remove friend');
     for (const link of links) {
+        assert.equal(link.classList.contains('rin-forum-button'), true, 'friend actions reuse the grey forum button style');
+        assert.equal(link.classList.contains('btnlite'), false);
         assert.equal(link.querySelector('svg'), null, 'the native-style action uses a text label');
-        assert.equal(link.classList.contains('btnlite'), true);
     }
     assert.equal(links[0].target, '_blank');
     assert.equal(ctx.requestCount(), 0);

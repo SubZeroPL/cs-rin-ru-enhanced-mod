@@ -8,12 +8,13 @@ const { JSDOM } = require('jsdom');
 const code = readFileSync(join(__dirname, '../src/game-previews.js'), 'utf8');
 const base = 'https://cs.rin.ru/forum/';
 
-function setup(t, { forum = '10', style = 'cover', mode = 'list', previewsEnabled = true, gameFound = true } = {}) {
-    const dom = new JSDOM('<table id="topics"><tbody><tr><td><a class="topictitle" href="./viewtopic.php?f=' + forum + '&t=42">[Info] Valheim</a></td></tr></tbody></table>', {
+function setup(t, { forum = '10', style = 'steam', mode = 'list', previewsEnabled = true, gameFound = true, title = '[Info] Valheim' } = {}) {
+    const dom = new JSDOM('<table id="topics"><tbody><tr><td><a class="topictitle" href="./viewtopic.php?f=' + forum + '&t=42"></a></td></tr></tbody></table>', {
         url: `${base}viewforum.php?f=${forum}`, pretendToBeVisual: true,
     });
     t.after(() => dom.window.close());
     const { window } = dom;
+    window.document.querySelector('.topictitle').textContent = title;
     const topic = new window.DOMParser().parseFromString(
         `<table><tr><td><div class="postbody">${gameFound ? '<a href="https://store.steampowered.com/app/892970/">Steam</a>' : 'Forum announcement'}</div></td></tr></table>`,
         'text/html');
@@ -73,10 +74,11 @@ test('Steam preview styles only take over game forums 10 and 22', t => {
     for (const forum of ['10', '22']) assert.equal(setup(t, { forum }).setupGameTopicPreviews(), true);
     assert.equal(setup(t, { forum: '14' }).setupGameTopicPreviews(), false);
     assert.equal(setup(t, { forum: '10', style: 'forum' }).setupGameTopicPreviews(), false);
+    assert.equal(setup(t, { forum: '10', style: 'cover' }).setupGameTopicPreviews(), false);
     assert.equal(setup(t, { forum: '10', previewsEnabled: false }).setupGameTopicPreviews(), false);
 });
 
-test('cover list mode is configured by the Enhanced menu and lazily renders Steam data', async t => {
+test('Steam cover list mode is configured by the Enhanced menu and lazily renders Steam data', async t => {
     const ctx = setup(t);
     assert.equal(ctx.setupGameTopicPreviews(), true);
     const row = ctx.document.querySelector('tr');
@@ -123,9 +125,23 @@ test('non-game topics fall back to the native forum preview in hover and grid mo
     const row = grid.document.querySelector('tr');
     grid.document.querySelector('.rin-game-grid-card').dispatchEvent(new grid.window.MouseEvent('mouseenter'));
     await waitFor(() => grid.previewCalls.length === 1);
-    assert.equal(row.classList.contains('rin-game-source-row'), false);
-    assert.equal(grid.document.getElementById('rin-game-grid'), null);
+    assert.equal(row.classList.contains('rin-game-source-row'), true);
+    assert.ok(grid.document.getElementById('rin-game-grid'));
+    assert.equal(grid.document.querySelector('.rin-game-grid-card').dataset.rinLoaded, 'native');
+    assert.equal(grid.document.querySelector('.rin-game-grid-card').textContent, '[Info] Valheim');
     assert.equal(grid.previewCalls.length, 1);
+    assert.equal(grid.requests.length, 0, 'grid fallback does not call Steam search or detail APIs');
+});
+
+test('sticky utility topics stay in their original grid position without Steam requests', t => {
+    const ctx = setup(t, { mode: 'grid', gameFound: false, title: '[Important] Forum rules' });
+    ctx.setupGameTopicPreviews();
+    const card = ctx.document.querySelector('.rin-game-grid-card');
+    assert.equal(card.dataset.rinLoaded, 'native');
+    assert.equal(card.textContent, '[Important] Forum rules');
+    assert.equal(ctx.document.querySelector('tr').classList.contains('rin-game-source-row'), true);
+    assert.equal(ctx.previewCalls.length, 1);
+    assert.equal(ctx.requests.length, 0);
 });
 
 test('leaving during an async Steam lookup always hides the loading tip', async t => {

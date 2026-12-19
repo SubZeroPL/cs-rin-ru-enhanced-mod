@@ -44,7 +44,7 @@ test('settings are self-contained, vanilla and include one mention field plus al
     assert.doesNotMatch(html, /on(?:click|change|keydown)\s*=|<script[^>]+https?:/i);
     assert.doesNotMatch(css, /@font-face|url\(https?:/i);
     const ctx = setup(t);
-    for (const id of ['mentioning', 'ui_language', 'friend_buttons', 'dynamic_content', 'appid_search', 'scs_main_topic_link',
+    for (const id of ['mentioning', 'ui_language', 'friend_buttons', 'dynamic_content', 'appid_redirect', 'scs_main_topic_link',
         'topic_preview_style', 'cover_view_mode']) {
         assert.equal(ctx.document.querySelectorAll('#' + id).length, 1);
     }
@@ -112,29 +112,29 @@ test('preview style and fractional delay are saved through the existing settings
     const ctx = setup(t);
     ctx.api.open();
     change(ctx, 'topic_preview', true);
-    change(ctx, 'topic_preview_style', 'cover');
+    change(ctx, 'topic_preview_style', 'steam');
     change(ctx, 'cover_view_mode', 'grid');
     change(ctx, 'topic_preview_timeout', '0.05');
     submit(ctx);
     assert.deepEqual(JSON.parse(JSON.stringify(ctx.messages[0].data)), {
         type: 'rin-enhanced:config', options: {
-            topic_preview: true, topic_preview_style: 'cover', cover_view_mode: 'grid', topic_preview_timeout: 0.05,
+            topic_preview: true, topic_preview_style: 'steam', cover_view_mode: 'grid', topic_preview_timeout: 0.05,
         },
     });
 });
 
-test('dependent settings are grouped as trees while AppID search stays independent', t => {
+test('dependent settings are grouped as trees and AppID redirect follows enhanced search', t => {
     const ctx = setup(t);
     const special = ctx.document.getElementById('special_search');
-    const appId = ctx.document.getElementById('appid_search');
+    const appId = ctx.document.getElementById('appid_redirect');
     const searchChildren = special.closest('.rin-setting').nextElementSibling;
     assert.ok(searchChildren.classList.contains('rin-setting-children'));
     assert.equal(searchChildren.querySelectorAll('[data-search-option]').length, 9);
-    assert.equal(searchChildren.contains(appId), false);
-    assert.equal(appId.closest('.rin-setting-children'), null);
+    assert.equal(searchChildren.contains(appId), true);
+    assert.equal(appId.closest('.rin-setting-children'), searchChildren);
     change(ctx, 'special_search', false);
     assert.ok([...searchChildren.querySelectorAll('[data-search-option]')].every(input => input.disabled));
-    assert.equal(appId.disabled, false);
+    assert.equal(appId.disabled, true);
     change(ctx, 'special_search', true);
     assert.ok([...searchChildren.querySelectorAll('[data-search-option]:not([need-connected])')].every(input => !input.disabled));
 
@@ -155,7 +155,7 @@ test('dependent settings are grouped as trees while AppID search stays independe
     change(ctx, 'topic_preview_style', 'forum');
     assert.equal(ctx.document.getElementById('topic_preview_option').disabled, false);
     assert.equal(ctx.document.getElementById('cover_view_mode').disabled, true);
-    change(ctx, 'topic_preview_style', 'cover');
+    change(ctx, 'topic_preview_style', 'steam');
     assert.equal(ctx.document.getElementById('topic_preview_option').disabled, true);
     assert.equal(ctx.document.getElementById('cover_view_mode').disabled, false);
     assert.ok(ctx.document.getElementById('dynamic_content').closest('.rin-setting-children'));
@@ -175,27 +175,30 @@ test('dependent settings are grouped as trees while AppID search stays independe
     }
 });
 
-test('AppID search is opt-in, independent of enhanced search and login, and saves a boolean', t => {
+test('AppID redirect is opt-in, depends on enhanced search, migrates the old option and saves a boolean', t => {
     const ctx = setup(t, { connected: false });
     ctx.api.setOptions({ special_search: false });
-    const field = ctx.document.getElementById('appid_search');
+    const field = ctx.document.getElementById('appid_redirect');
     assert.equal(field.checked, false);
-    assert.equal(field.disabled, false);
+    assert.equal(field.disabled, true);
     assert.equal(field.closest('[role="tabpanel"]').id, 'rin-panel-search');
     ctx.api.open();
-    change(ctx, 'appid_search', true);
+    change(ctx, 'special_search', true);
+    change(ctx, 'appid_redirect', true);
     submit(ctx);
     assert.deepEqual(JSON.parse(JSON.stringify(ctx.messages[0].data)), {
-        type: 'rin-enhanced:config', options: { appid_search: true },
+        type: 'rin-enhanced:config', options: { special_search: true, appid_redirect: true },
     });
     ctx.api.setOptions({ special_search: false, appid_search: true });
     assert.equal(field.checked, true);
+    assert.equal(field.disabled, true);
     assert.equal(ctx.document.getElementById('special_search').checked, false);
     ctx.api.open();
-    change(ctx, 'appid_search', false);
+    change(ctx, 'special_search', true);
+    change(ctx, 'appid_redirect', false);
     submit(ctx);
     assert.deepEqual(JSON.parse(JSON.stringify(ctx.messages[1].data)), {
-        type: 'rin-enhanced:config', options: { appid_search: false },
+        type: 'rin-enhanced:config', options: { special_search: true, appid_redirect: false },
     });
 });
 

@@ -34,8 +34,9 @@ function gamePreviewSource(link) {
     const topicId = url?.searchParams.get('t');
     const row = link.closest('tr');
     if (!row || !/^[1-9]\d*$/.test(topicId) || row.querySelector(':scope > th, :scope > td.cat')) return null;
-    const title = cleanGamePreviewTitle(link.textContent);
-    return title ? { link, row, topicId, title, url: url.href } : null;
+    const rawTitle = link.textContent.trim();
+    const title = cleanGamePreviewTitle(rawTitle);
+    return title ? { link, row, topicId, title, rawTitle, url: url.href } : null;
 }
 
 function readGamePreviewCache() {
@@ -108,7 +109,7 @@ async function fetchGamePreview(source) {
     let appId = null;
     try { appId = firstPostSteamAppId(await fetchForumDocument(source.url)); }
     catch (error) { console.warn('CS.RIN.RU Enhanced: topic AppID lookup failed', error); }
-    appId ||= await searchSteamAppId(source.title);
+    if (!appId && source.allowSearch !== false) appId = await searchSteamAppId(source.title);
     if (!/^[1-9]\d*$/.test(appId || '')) {
         const error = new Error(rinText('Steam game not found'));
         error.code = GAME_PREVIEW_NOT_FOUND;
@@ -277,7 +278,7 @@ function bindGamePreview(source, style) {
             try {
                 const data = await loadGamePreview(source);
                 if (!active && document.activeElement !== source.link) { tip.hidden = true; return; }
-                tip.replaceChildren(style === 'steam' ? renderSteamPreview(data) : renderCoverPreview(data));
+                tip.replaceChildren(renderSteamPreview(data));
             } catch (error) {
                 if (error.code === GAME_PREVIEW_NOT_FOUND && useNativeTopicPreview(source, active)) {
                     tip.hidden = true;
@@ -294,6 +295,25 @@ function bindGamePreview(source, style) {
     source.link.addEventListener('blur', () => { active = false; hideGamePreview(); });
 }
 
+function renderNativeGridCard(card, source) {
+    const title = document.createElement('a');
+    title.href = source.url;
+    title.className = 'rin-game-preview-title';
+    title.textContent = source.rawTitle || source.title;
+    card.replaceChildren(title);
+    card.dataset.rinLoaded = 'native';
+    gamePreviewBindings.set(title, 'forum');
+    if (typeof previewElement === 'function' && typeof getTopicPreviewLink === 'function' && typeof getTopicPreviewIndex === 'function') {
+        const link = getTopicPreviewLink(source.link);
+        if (link) previewElement(title, link, getTopicPreviewIndex);
+    }
+}
+
+function isNativeGridTopic(source) {
+    if (/^\[(?:important|announcement|sticky|faq|rules?)\b/i.test(source.rawTitle || '')) return true;
+    return Array.from(source.row.querySelectorAll('img')).some(image => /(?:announcement|sticky)/i.test(image.src || ''));
+}
+
 function loadGameGridCard(card, source) {
     if (card.dataset.rinLoaded) return;
     card.dataset.rinLoaded = 'pending';
@@ -302,11 +322,7 @@ function loadGameGridCard(card, source) {
         card.dataset.rinLoaded = 'done';
     }).catch(error => {
         if (error.code === GAME_PREVIEW_NOT_FOUND) {
-            source.row.classList.remove('rin-game-source-row');
-            useNativeTopicPreview(source);
-            const grid = card.parentElement;
-            card.remove();
-            if (grid && !grid.children.length) grid.remove();
+            if (card.isConnected) renderNativeGridCard(card, source);
             return;
         }
         card.dataset.rinLoaded = 'error';
@@ -337,6 +353,7 @@ function setupGameGrid(root, mode) {
     }
     grid.className = `rin-game-grid rin-game-grid-${mode}`;
     for (const source of sources) {
+        source.allowSearch = false;
         source.row.classList.add('rin-game-source-row');
         if (grid.querySelector(`[data-topic-id="${source.topicId}"]`)) continue;
         const card = document.createElement('article');
@@ -345,7 +362,8 @@ function setupGameGrid(root, mode) {
         const title = document.createElement('a'); title.href = source.url; title.textContent = source.title;
         card.append(title);
         grid.append(card);
-        observeGameGridCard(card, source);
+        if (isNativeGridTopic(source)) renderNativeGridCard(card, source);
+        else observeGameGridCard(card, source);
     }
 }
 
@@ -382,9 +400,9 @@ function addGamePreviewStyles() {
 
 function setupGameTopicPreviews(root = document) {
     const style = options.topic_preview_style;
-    if (options.previews_enabled === false || !options.topic_preview || !['cover', 'steam'].includes(style) || !gamePreviewForumId()) return false;
+    if (options.previews_enabled === false || !options.topic_preview || style !== 'steam' || !gamePreviewForumId()) return false;
     addGamePreviewStyles();
-    if (style === 'cover' && ['list', 'grid'].includes(options.cover_view_mode)) {
+    if (['list', 'grid'].includes(options.cover_view_mode)) {
         setupGameGrid(root, options.cover_view_mode);
         return true;
     }

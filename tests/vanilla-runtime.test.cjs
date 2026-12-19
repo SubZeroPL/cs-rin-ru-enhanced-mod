@@ -77,7 +77,7 @@ function setup(t, html = '', settings = {}) {
     return ctx;
 }
 
-test('quick reply toggle remains independent of the chat toolbar and preserves the reply draft', t => {
+test('quick reply toggle shares the forum toolbar and preserves the reply draft', t => {
     const ctx = setup(t, '<div id="rin-toolbar"><button>Chat</button></div><form id="postform"><textarea name="message">Draft</textarea></form>',
         { options: { quick_reply: true, ui_language: 'en' } });
     loadFunctions(ctx, ['setupQuickReplyPanel']);
@@ -86,8 +86,10 @@ test('quick reply toggle remains independent of the chat toolbar and preserves t
     const button = ctx.document.getElementById('rin-quick-reply-toggle');
     const panel = ctx.document.getElementById('postform');
     assert.equal(ctx.document.querySelectorAll('#rin-quick-reply-toggle').length, 1);
-    assert.equal(button.parentElement, ctx.document.body);
-    assert.equal(ctx.document.querySelector('#rin-toolbar').children.length, 1);
+    assert.equal(button.parentElement, ctx.document.getElementById('rin-toolbar'));
+    assert.equal(ctx.document.querySelector('#rin-toolbar').children.length, 2);
+    assert.equal(button.classList.contains('rin-forum-button'), true);
+    assert.equal(button.getAttribute('style'), null);
     assert.equal(button.getAttribute('aria-expanded'), 'false');
     button.click();
     assert.equal(button.getAttribute('aria-expanded'), 'true');

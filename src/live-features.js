@@ -57,7 +57,7 @@ function addFriendButtons(root = document) {
             profilePanel.append(action);
         }
         action.append(button);
-        button.className = 'rin-friend-button btnlite';
+        button.className = 'rin-friend-button rin-forum-button';
         button.href = url.href;
         button.title = rinText(isFriend ? 'Remove friend' : 'Add friend');
         button.textContent = button.title;
