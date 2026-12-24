@@ -47,7 +47,11 @@ function setup(t, { forum = '10', style = 'steam', mode = 'list', previewsEnable
             } });
             throw new Error(`Unexpected request: ${url}`);
         },
-        GM_getValue: () => ({}), GM_setValue: () => {}, GM_addStyle: () => {},
+        GM_getValue: () => ({}), GM_setValue: () => {}, GM_addStyle: css => {
+            const sheet = window.document.createElement('style');
+            sheet.textContent = css;
+            window.document.head.append(sheet);
+        },
         previewElement: (...args) => previewCalls.push(args),
         getTopicPreviewLink: link => link.href,
         getTopicPreviewIndex: () => 0,
@@ -142,6 +146,32 @@ test('sticky utility topics stay in their original grid position without Steam r
     assert.equal(ctx.document.querySelector('tr').classList.contains('rin-game-source-row'), true);
     assert.equal(ctx.previewCalls.length, 1);
     assert.equal(ctx.requests.length, 0);
+});
+
+test('Steam hover stays centered as its content changes and the pointer moves onto the card', async t => {
+    const ctx = setup(t, { mode: 'hover' });
+    let resolvePreview;
+    ctx.runtime.loadGamePreview = () => new Promise(resolve => { resolvePreview = resolve; });
+    ctx.setupGameTopicPreviews();
+    const link = ctx.document.querySelector('.topictitle');
+    link.dispatchEvent(new ctx.window.MouseEvent('mouseenter'));
+    await waitFor(() => resolvePreview);
+    const tip = ctx.document.getElementById('rin-game-preview');
+    const style = ctx.window.getComputedStyle(tip);
+    assert.equal(style.position, 'fixed');
+    assert.equal(style.left, '50%');
+    assert.equal(style.top, '50%');
+    assert.equal(style.transform, 'translate(-50%, -50%)');
+    assert.equal(style.maxHeight, '75vh');
+    assert.equal(style.overflow, 'auto');
+    link.dispatchEvent(new ctx.window.MouseEvent('mouseleave'));
+    tip.dispatchEvent(new ctx.window.MouseEvent('mouseenter'));
+    resolvePreview({ name: 'Valheim', genres: [], screenshots: [], review: { percent: null, text: '' } });
+    await flush();
+    assert.equal(tip.hidden, false);
+    assert.equal(tip.querySelector('.rin-game-preview-title').textContent, 'Valheim');
+    assert.equal(tip.style.left, '');
+    assert.equal(tip.style.top, '');
 });
 
 test('leaving during an async Steam lookup always hides the loading tip', async t => {

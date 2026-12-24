@@ -4,7 +4,7 @@
 // @name:pt         CS.RIN.RU Melhorado
 // @name:ru         CS.RIN.RU Улучшенный
 // @namespace       Royalgamer06
-// @version         2.0.0-beta.17
+// @version         2.0.0-beta.18
 // @description     Enhance your experience at CS.RIN.RU - Steam Underground Community.
 // @description:fr  Améliorez votre expérience sur CS.RIN.RU - Steam Underground Community.
 // @description:pt  Melhorar a sua experiência no CS.RIN.RU - Steam Underground Community.
@@ -2438,6 +2438,7 @@ const gamePreviewBindings = new WeakMap();
 const gamePreviewRequests = new Map();
 let gamePreviewCache;
 let gamePreviewTip;
+let gamePreviewHovered = false;
 let gamePreviewHideTimer;
 let gamePreviewStylesAdded = false;
 let gamePreviewActiveRequests = 0;
@@ -2656,25 +2657,24 @@ function ensureGamePreviewTip() {
     gamePreviewTip = document.createElement('div');
     gamePreviewTip.id = 'rin-game-preview';
     gamePreviewTip.hidden = true;
-    gamePreviewTip.addEventListener('mouseenter', () => clearTimeout(gamePreviewHideTimer));
-    gamePreviewTip.addEventListener('mouseleave', hideGamePreview);
+    gamePreviewTip.addEventListener('mouseenter', () => {
+        gamePreviewHovered = true;
+        clearTimeout(gamePreviewHideTimer);
+    });
+    gamePreviewTip.addEventListener('mouseleave', () => {
+        gamePreviewHovered = false;
+        hideGamePreview();
+    });
     document.body.append(gamePreviewTip);
     return gamePreviewTip;
 }
 
-function positionGamePreview(link) {
-    const tip = ensureGamePreviewTip();
-    const rect = link.getBoundingClientRect();
-    const left = Math.min(window.scrollX + rect.left, window.scrollX + window.innerWidth - tip.offsetWidth - 12);
-    const below = window.scrollY + rect.bottom + 8;
-    const top = rect.bottom + tip.offsetHeight + 8 < window.innerHeight ? below : Math.max(window.scrollY + 8, window.scrollY + rect.top - tip.offsetHeight - 8);
-    tip.style.left = `${Math.max(window.scrollX + 8, left)}px`;
-    tip.style.top = `${top}px`;
-}
-
-function hideGamePreview() {
+function hideGamePreview(delay = 120) {
     clearTimeout(gamePreviewHideTimer);
-    gamePreviewHideTimer = setTimeout(() => { if (gamePreviewTip) gamePreviewTip.hidden = true; }, 120);
+    gamePreviewHideTimer = setTimeout(() => {
+        gamePreviewHovered = false;
+        if (gamePreviewTip) gamePreviewTip.hidden = true;
+    }, delay);
 }
 
 function useNativeTopicPreview(source, replay = false) {
@@ -2703,23 +2703,26 @@ function bindGamePreview(source, style) {
             tip.className = `rin-game-preview rin-game-preview-${style}`;
             tip.textContent = rinText('Loading...');
             tip.hidden = false;
-            positionGamePreview(source.link);
             try {
                 const data = await loadGamePreview(source);
-                if (!active && document.activeElement !== source.link) { tip.hidden = true; return; }
+                if (!active && !gamePreviewHovered && document.activeElement !== source.link) { tip.hidden = true; return; }
                 tip.replaceChildren(renderSteamPreview(data));
             } catch (error) {
                 if (error.code === GAME_PREVIEW_NOT_FOUND && useNativeTopicPreview(source, active)) {
                     tip.hidden = true;
                     return;
                 }
-                if (!active && document.activeElement !== source.link) { tip.hidden = true; return; }
+                if (!active && !gamePreviewHovered && document.activeElement !== source.link) { tip.hidden = true; return; }
                 tip.textContent = error.message || rinText('Steam details unavailable');
             }
-            positionGamePreview(source.link);
         }, Math.max(0, Number(options.topic_preview_timeout) || 0) * 1000);
     });
-    source.link.addEventListener('mouseleave', () => { active = false; clearTimeout(timer); hideGamePreview(); });
+    source.link.addEventListener('mouseleave', () => {
+        active = false;
+        clearTimeout(timer);
+        // Give the pointer time to reach the centered card and its links.
+        hideGamePreview(400);
+    });
     source.link.addEventListener('focus', () => source.link.dispatchEvent(new Event('mouseenter')));
     source.link.addEventListener('blur', () => { active = false; hideGamePreview(); });
 }
@@ -2800,7 +2803,11 @@ function addGamePreviewStyles() {
     if (gamePreviewStylesAdded) return;
     gamePreviewStylesAdded = true;
     GM_addStyle(`
-        #rin-game-preview { position:absolute;z-index:2147482000;max-width:min(620px,calc(100vw - 24px));padding:8px;border:1px solid #5c5c5c;background:#1c1c1c;color:#c1cccc;box-shadow:0 3px 14px #000b;box-sizing:border-box; }
+        #rin-game-preview {
+            position:fixed;left:50%;top:50%;transform:translate(-50%, -50%);z-index:2147482000;
+            max-width:min(620px,calc(100vw - 24px));max-height:75vh;overflow:auto;overflow-wrap:anywhere;
+            padding:8px;border:1px solid #5c5c5c;background:#1c1c1c;color:#c1cccc;box-shadow:0 3px 14px #000b;box-sizing:border-box;
+        }
         #rin-game-preview[hidden] { display:none; }
         .rin-cover-preview-card { display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;min-width:min(360px,calc(100vw - 42px)); }
         .rin-cover-preview-card > a > img { width:130px;height:195px;object-fit:cover;background:#111; }
