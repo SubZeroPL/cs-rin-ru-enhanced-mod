@@ -93,7 +93,7 @@
 .rin-toolbar #rin-chat-toggle { order: 1; width: 5vw; height: 3vh; }
 .rin-toolbar .rin-forum-button[aria-expanded="true"] { border-color: #aaa; background: #444; }
 #chatDiv.rin-chat-panel { display: flex; flex-direction: column; width: 25%; min-width: min(425px, calc(100vw - 1em)); height: 70%; overflow: hidden; border: .5em solid black; background: #1c1c1c; }
-#chatDiv .rin-chat-actions { position: static; flex: 0 0 auto; display: flex; justify-content: flex-end; gap: 3px; padding: 4px 8px; box-sizing: border-box; }
+#chatDiv .rin-chat-actions { position: absolute; top: .5em; right: calc(.5em + 18px); display: flex; gap: 3px; z-index: 1; }
 #chatDiv .rin-chat-actions a, #chatDiv .rin-chat-actions button { display: grid; place-items: center; width: 20px; height: 20px; min-height: 0; box-sizing: border-box; margin: 0; padding: 2px; border: 1px solid transparent; border-radius: 0; background: #282828; color: #aaa; cursor: pointer; text-decoration: none; }
 #chatDiv .rin-chat-actions a:hover, #chatDiv .rin-chat-actions button:hover { border-color: #777; background: #333; color: #eee; }
 #chatDiv .rin-chat-actions :focus-visible { outline: 2px solid #ccc; outline-offset: 1px; }
@@ -101,7 +101,7 @@
 #chatDiv .rin-chat-content { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; }
 #chatDiv .rin-chat-content table { width: 100%; }
 #chatDiv .rin-chat-content > table { margin: 0; }
-#chatDiv .rin-chat-content > table > tbody > tr:first-child > th { padding-right: 28px; }
+#chatDiv .rin-chat-content > table > tbody > tr:first-child > th { padding-right: 52px; }
 #chatDiv .rin-chat-content td, #chatDiv .rin-chat-content th { box-sizing: border-box; }
 /* Native chat columns have an inline fixed height; only the enclosing panel should scroll. */
 #chatDiv .shouts { width: 100%; height: auto !important; max-height: none; overflow: visible; }
