@@ -89,7 +89,7 @@ test('saving sends only changed values with the original types, once, and never 
     ctx.window.eval(script);
     ctx.api.open();
     submit(ctx);
-    assert.equal(ctx.messages.length, 0);
+    assert.equal(ctx.messages.filter(message => message.data.type === 'rin-enhanced:config').length, 0);
     change(ctx, 'mentioning', '');
     change(ctx, 'friend_buttons', false);
     change(ctx, 'topic_preview_timeout', '8');
@@ -232,7 +232,7 @@ test('cancel and Escape restore fields, focus and the page scroll state', t => {
     ctx.document.dispatchEvent(new ctx.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     assert.equal(ctx.root.hidden, true);
     assert.equal(ctx.document.getElementById('ui_language').value, 'auto');
-    assert.equal(ctx.messages.length, 0);
+    assert.equal(ctx.messages.filter(message => message.data.type === 'rin-enhanced:config').length, 0);
 });
 
 test('focus remains in the dialog and keyboard tabs select their corresponding panels', t => {
@@ -246,9 +246,9 @@ test('focus remains in the dialog and keyboard tabs select their corresponding p
     assert.equal(ctx.document.activeElement, first);
     const tab = ctx.document.getElementById('rin-tab-general');
     tab.dispatchEvent(new ctx.window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-    assert.equal(ctx.document.getElementById('rin-panel-reading').hidden, false);
+    assert.equal(ctx.document.getElementById('rin-panel-theme').hidden, false);
     assert.equal(ctx.document.getElementById('rin-panel-general').hidden, true);
-    assert.equal(ctx.document.activeElement.id, 'rin-tab-reading');
+    assert.equal(ctx.document.activeElement.id, 'rin-tab-theme');
 });
 
 test('account detection ignores translated text and dependent controls retain their values', t => {

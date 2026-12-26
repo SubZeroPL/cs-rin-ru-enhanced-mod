@@ -56,6 +56,7 @@
         "dynamic_content": "Live topic content",
         "dynamic_content_help": "Refresh topic content while live forum updates are enabled.",
         "colorize_the_page": "Add color to forum elements",
+        theme_tab: 'Theme', theme_live_help: 'Changes preview on the forum immediately. Save to keep them.',
         forum_theme: 'Forum theme', theme_original: 'Original', theme_ocean: 'Ocean', theme_forest: 'Forest', theme_custom: 'Custom',
         theme_background: 'Custom background', theme_surface: 'Custom panels', theme_accent: 'Custom links',
         "custom_tags": "Color topic tags",
@@ -199,6 +200,7 @@
         "dynamic_content": "Обновление содержимого темы",
         "dynamic_content_help": "Обновлять тему, когда включено обновление данных форума.",
         "colorize_the_page": "Цветовое оформление элементов форума",
+        theme_tab: 'Тема', theme_live_help: 'Изменения сразу видны на форуме. Сохраните их, чтобы оставить.',
         forum_theme: 'Тема форума', theme_original: 'Оригинальная', theme_ocean: 'Океан', theme_forest: 'Лес', theme_custom: 'Своя',
         theme_background: 'Свой фон', theme_surface: 'Свои панели', theme_accent: 'Свои ссылки',
         "custom_tags": "Цветные метки тем",
@@ -488,6 +490,7 @@
         if (!root || root.hidden) return;
         if (restore && baseline) {
             writeOptions(baseline);
+            previewTheme();
             statusKey = null;
             applyLanguage();
             updateStatus();
@@ -496,6 +499,15 @@
         document.body.style.overflow = originalOverflow;
         trigger?.setAttribute('aria-expanded', 'false');
         if (opener?.isConnected) opener.focus();
+    }
+
+    function previewTheme() {
+        if (preview) return;
+        const theme = {};
+        for (const id of ['forum_theme', 'theme_background', 'theme_surface', 'theme_accent']) {
+            theme[id] = control(id).value;
+        }
+        window.postMessage({ type: 'rin-enhanced:theme-preview', theme }, window.location.origin);
     }
 
     function focusableElements() {
@@ -622,6 +634,7 @@
         const onInput = event => {
             if (!event.target.matches('[data-option], [data-search-option]')) return;
             statusKey = null;
+            if (['forum_theme', 'theme_background', 'theme_surface', 'theme_accent'].includes(event.target.id)) previewTheme();
             if (event.target.id === 'ui_language') applyLanguage();
             updateDependencies();
             updateStatus();

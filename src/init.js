@@ -5,16 +5,22 @@ loadConfig();
 window.addEventListener('message', receiveConfigMessage);
 void loadConfigButton();
 const quickReplyPanel = document.getElementById('postform');
-if (options.script_enabled) {
+function applyForumTheme(themeOptions) {
+    let style = document.getElementById('rin-forum-theme-style');
     const palettes = {
         ocean: ['#102332', '#193748', '#80caff'],
         forest: ['#18271e', '#263b2c', '#9cdbab'],
-        custom: [options.theme_background, options.theme_surface, options.theme_accent],
+        custom: [themeOptions.theme_background, themeOptions.theme_surface, themeOptions.theme_accent],
     };
-    const palette = palettes[options.forum_theme];
+    const palette = palettes[themeOptions.forum_theme];
     if (palette && palette.every(color => /^#[0-9a-f]{6}$/i.test(color))) {
         const [background, surface, accent] = palette;
-        GM_addStyle(`
+        if (!style) {
+            style = document.createElement('style');
+            style.id = 'rin-forum-theme-style';
+            document.head.append(style);
+        }
+        style.textContent = `
             html, body, #wrap, #page-body, #page-footer, #page-header {
                 background: ${background} !important;
             }
@@ -34,8 +40,18 @@ if (options.script_enabled) {
             #wrap :is(.postbody,.postdetails,.gensmall,.gen,.content,td,th),
             #page-footer, #page-header { color: #ddd; }
             #wrap :is(a,button):focus-visible { outline-color: ${accent}; }
-        `);
-    }
+        `;
+    } else if (style) style.remove();
+}
+
+if (options.script_enabled) {
+    applyForumTheme(options);
+    window.addEventListener('message', event => {
+        if (event.source !== window || event.origin !== window.location.origin || event.data?.type !== 'rin-enhanced:theme-preview') return;
+        const theme = event.data.theme;
+        if (!theme || !['original', 'ocean', 'forest', 'custom'].includes(theme.forum_theme)) return;
+        applyForumTheme(theme);
+    });
     GM_addStyle(`
         .rin-loading { position:fixed;width:40px;height:40px;opacity:.5;z-index:2147483647;pointer-events:none; }
         .rin-page-nav { position:sticky;top:0;z-index:900;width:500px;max-width:100%;font-size:1em; }
