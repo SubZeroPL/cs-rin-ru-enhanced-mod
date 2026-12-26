@@ -6,6 +6,21 @@ window.addEventListener('message', receiveConfigMessage);
 void loadConfigButton();
 const quickReplyPanel = document.getElementById('postform');
 if (options.script_enabled) {
+    const palettes = {
+        ocean: ['#102332', '#193748', '#80caff'],
+        forest: ['#18271e', '#263b2c', '#9cdbab'],
+        custom: [options.theme_background, options.theme_surface, options.theme_accent],
+    };
+    const palette = palettes[options.forum_theme];
+    if (palette && palette.every(color => /^#[0-9a-f]{6}$/i.test(color))) {
+        const [background, surface, accent] = palette;
+        GM_addStyle(`
+            body, #wrap, #page-body { background-color: ${background} !important; }
+            .row1, .row2, .row3, .row1:hover, .row2:hover, .panel, .navbar,
+            .headerbar, .forabg, .forumbg, th, .cat, .cathead { background-color: ${surface} !important; }
+            #page-body a:not(.button):not(.rin-forum-button), #wrap a:not(.button):not(.rin-forum-button) { color: ${accent}; }
+        `);
+    }
     GM_addStyle(`
         .rin-loading { position:fixed;width:40px;height:40px;opacity:.5;z-index:2147483647;pointer-events:none; }
         .rin-page-nav { position:sticky;top:0;z-index:900;width:500px;max-width:100%;font-size:1em; }
