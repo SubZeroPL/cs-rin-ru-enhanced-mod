@@ -13,7 +13,6 @@
 <button type="button" role="tab" id="rin-tab-replies" aria-controls="rin-panel-replies" aria-selected="false" tabindex="-1" data-panel="replies"><span data-i18n="replies">Replies</span></button>
 <button type="button" role="tab" id="rin-tab-community" aria-controls="rin-panel-community" aria-selected="false" tabindex="-1" data-panel="community"><span data-i18n="community">Community</span></button>
 <button type="button" role="tab" id="rin-tab-search" aria-controls="rin-panel-search" aria-selected="false" tabindex="-1" data-panel="search"><span data-i18n="search">Search</span></button>
-<button type="button" role="tab" id="rin-tab-transfer" aria-controls="rin-panel-transfer" aria-selected="false" tabindex="-1" data-panel="transfer"><span data-i18n="transfer">Import / Export</span></button>
 </nav>
 <form id="rin-config-form" novalidate><fieldset id="config">
 <section class="rin-settings-panel" id="rin-panel-general" role="tabpanel" aria-labelledby="rin-tab-general"><div class="rin-section-heading"><h2 data-i18n="general_heading">Browsing &amp; updates</h2></div>
@@ -90,18 +89,9 @@
 </div>
 </div>
 </section>
-<section class="rin-settings-panel" id="rin-panel-transfer" role="tabpanel" aria-labelledby="rin-tab-transfer" hidden>
-<div class="rin-setting rin-setting-stack">
-<label for="rin-transfer-code" data-i18n="transfer_code">Settings code</label>
-<textarea id="rin-transfer-code" rows="5" spellcheck="false"></textarea>
-<small data-i18n="transfer_help">Export your current settings or paste a code to import. Save changes to keep an import.</small>
-<div class="rin-footer-actions"><button type="button" id="rin-export" data-i18n="export_code">Export code</button><button type="button" id="rin-import" data-i18n="import_code">Import code</button></div>
-<small id="rin-transfer-status" role="status" aria-live="polite"></small>
-</div>
-</section>
 </fieldset></form>
 <div id="messages" class="rin-config-status" role="status" aria-live="polite"></div>
-<footer class="rin-settings-footer"><a class="rin-help-link" href="https://cs.rin.ru/forum/viewtopic.php?f=14&amp;t=75717" target="_blank" rel="noopener noreferrer" data-i18n-title="help_title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 0 1 5.2 1c0 2-2.6 2-2.6 4m0 2.5v.1"/></svg><span data-i18n="help">Help &amp; discussion</span></a><span id="rin-preview-badge" hidden data-i18n="preview_badge">Local preview</span><div class="rin-footer-actions"><button id="rin-config-cancel" type="button" data-i18n="cancel">Cancel</button><button id="rin-config-save" class="rin-primary-button" type="submit" form="rin-config-form" disabled data-i18n="save">Save changes</button></div></footer>
+<footer class="rin-settings-footer"><a class="rin-help-link" href="https://cs.rin.ru/forum/viewtopic.php?f=14&amp;t=75717" target="_blank" rel="noopener noreferrer" data-i18n-title="help_title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 0 1 5.2 1c0 2-2.6 2-2.6 4m0 2.5v.1"/></svg><span data-i18n="help">Help &amp; discussion</span></a><span id="rin-preview-badge" hidden data-i18n="preview_badge">Local preview</span><div class="rin-footer-actions"><button id="rin-export" type="button" data-i18n="export_code">Export code</button><button id="rin-import" type="button" data-i18n="import_code">Import code</button><button id="rin-config-cancel" type="button" data-i18n="cancel">Cancel</button><button id="rin-config-save" class="rin-primary-button" type="submit" form="rin-config-form" disabled data-i18n="save">Save changes</button></div></footer>
 </section>
 </div>
 <button id="configButton" class="rin-forum-button" type="button" aria-controls="configWindow" aria-expanded="false" title="Enhanced settings" aria-label="Enhanced settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 3-.6 2a7 7 0 0 0-1.4.8L5.4 5.3 3 9.5 4.5 11a7 7 0 0 0 0 2L3 14.5l2.4 4.2 2.1-.5a7 7 0 0 0 1.4.8l.6 2h5l.6-2a7 7 0 0 0 1.4-.8l2.1.5 2.4-4.2-1.5-1.5a7 7 0 0 0 0-2L21 9.5l-2.4-4.2-2.1.5a7 7 0 0 0-1.4-.8l-.6-2Z"/><circle cx="12" cy="12" r="3"/></svg></button>

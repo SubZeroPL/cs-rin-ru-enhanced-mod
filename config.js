@@ -633,18 +633,16 @@
         control('rin-config-cancel').addEventListener('click', () => close(), listenerOptions);
         control('rin-config-form').addEventListener('submit', save, listenerOptions);
         control('rin-export').addEventListener('click', () => {
-            const field = control('rin-transfer-code');
-            field.value = exportSettingsCode();
-            field.focus();
-            field.select();
-            control('rin-transfer-status').textContent = translate('transfer_ready');
+            window.prompt(translate('transfer_ready'), exportSettingsCode());
         }, listenerOptions);
         control('rin-import').addEventListener('click', () => {
+            const code = window.prompt(translate('transfer_code'));
+            if (code === null) return;
             try {
-                importSettingsCode(control('rin-transfer-code').value);
-                control('rin-transfer-status').textContent = translate('transfer_ok');
+                importSettingsCode(code);
+                control('messages').textContent = translate('transfer_ok');
             } catch {
-                control('rin-transfer-status').textContent = translate('transfer_error');
+                control('messages').textContent = translate('transfer_error');
             }
         }, listenerOptions);
         root.addEventListener('click', event => { if (event.target === root) close(); }, listenerOptions);

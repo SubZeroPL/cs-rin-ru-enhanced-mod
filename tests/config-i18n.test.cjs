@@ -43,18 +43,18 @@ test('settings codes round-trip Unicode and search options without saving invali
     const ctx = setup(t);
     ctx.api.open();
     change(ctx, 'mentioning', '[b]Привет %m[/b]');
+    let code;
+    ctx.window.prompt = (message, value) => { code = value; return null; };
     ctx.document.getElementById('rin-export').click();
-    const field = ctx.document.getElementById('rin-transfer-code');
-    const code = field.value;
     assert.match(code, /^RIN1\./);
     change(ctx, 'mentioning', 'different');
-    field.value = code;
+    ctx.window.prompt = () => code;
     ctx.document.getElementById('rin-import').click();
     assert.equal(ctx.document.getElementById('mentioning').value, '[b]Привет %m[/b]');
-    field.value = 'RIN1.invalid';
+    ctx.window.prompt = () => 'RIN1.invalid';
     ctx.document.getElementById('rin-import').click();
     assert.equal(ctx.document.getElementById('mentioning').value, '[b]Привет %m[/b]');
-    assert.match(ctx.document.getElementById('rin-transfer-status').textContent, /Invalid/);
+    assert.match(ctx.document.getElementById('messages').textContent, /Invalid/);
 });
 
 

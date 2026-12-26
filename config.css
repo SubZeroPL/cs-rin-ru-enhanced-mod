@@ -59,11 +59,7 @@
 #wholeWindow input[type="number"] { width: 72px; }
 #wholeWindow input:disabled, #wholeWindow select:disabled { cursor: not-allowed; }
 #wholeWindow #mentioning, #wholeWindow #title_format { font: 11px/1.5 Consolas, "Liberation Mono", monospace; }
-#wholeWindow #rin-transfer-code {
-    width: 100%; min-height: 90px; box-sizing: border-box; resize: vertical;
-    background: #161616; color: #ddd; border: 1px solid #666;
-    padding: 6px; font: 11px/1.5 Consolas, "Liberation Mono", monospace;
-}
+
 #wholeWindow .rin-notice { flex-shrink: 0; padding: 6px 12px; border-bottom: 1px solid var(--rin-line); background: #2b2921; color: #c5b98d; font-size: 10px; }
 #wholeWindow .rin-config-status { flex-shrink: 0; min-height: 26px; padding: 5px 12px; border-top: 1px solid var(--rin-line); background: #1e1e1e; color: var(--rin-muted); font-size: 10px; }
 #wholeWindow .rin-config-status[data-state="changed"] { color: #d1c394; }
