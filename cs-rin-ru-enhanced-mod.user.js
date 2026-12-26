@@ -4,7 +4,7 @@
 // @name:pt         CS.RIN.RU Melhorado
 // @name:ru         CS.RIN.RU Улучшенный
 // @namespace       Royalgamer06
-// @version         2.0.0-beta.22
+// @version         2.0.0-beta.23
 // @description     Enhance your experience at CS.RIN.RU - Steam Underground Community.
 // @description:fr  Améliorez votre expérience sur CS.RIN.RU - Steam Underground Community.
 // @description:pt  Melhorar a sua experiência no CS.RIN.RU - Steam Underground Community.
@@ -3501,10 +3501,14 @@ function applyForumTheme(themeOptions) {
             }
             #wrap :is(.row1,.row2,.row3,.row4,.row1:hover,.row2:hover,.panel,.navbar,.headerbar,
                 .forabg,.forumbg,.bg1,.bg2,.bg3,.cat,.cathead,.post,.postbody,.profile,.inner,
-                blockquote,pre,.quote,.codebox,.attachbox,.rules,.pagination,.dropdown-contents),
-            #wrap th, #wrap td.row1, #wrap td.row2, #wrap td.row3 {
+                blockquote,pre,.quote,.codebox,.attachbox,.rules,.pagination,.dropdown-contents,
+                table,tbody,tr,td,th,fieldset,.postcontainer,.postheader,.topic-actions,
+                .dropdown,.menu-select,.content,.cp-main,.tabs,.tab,.tab > a) {
                 background: ${surface} !important;
                 border-color: ${accent}55 !important;
+            }
+            #wrap :is(.postbody,.content,.inner,.profile,.postcontainer) {
+                background: ${surface} !important;
             }
             #wrap :is(input:not([type=checkbox]):not([type=radio]),textarea,select,button,.button,.btnlite,.btnmain,.button2) {
                 background: ${surface} !important;
