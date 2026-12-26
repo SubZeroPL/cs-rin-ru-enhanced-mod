@@ -56,11 +56,6 @@
         "dynamic_content": "Live topic content",
         "dynamic_content_help": "Refresh topic content while live forum updates are enabled.",
         "colorize_the_page": "Add color to forum elements",
-        theme_tab: 'Theme', theme_live_help: 'Changes preview on the forum immediately. Save to keep them.',
-        forum_theme: 'Forum theme', theme_original: 'Original', theme_ocean: 'Ocean', theme_forest: 'Forest', theme_custom: 'Custom',
-        theme_background: 'Custom background', theme_surface: 'Custom panels', theme_accent: 'Custom links',
-        theme_header: 'Headers', theme_rows: 'Alternate rows', theme_text: 'Text', theme_border: 'Borders',
-        theme_plum: 'Plum', theme_amber: 'Amber',
         "custom_tags": "Color topic tags",
         "display_ajax_loader": "Show loading indicators",
         "title_format": "Browser tab title",
@@ -202,11 +197,6 @@
         "dynamic_content": "Обновление содержимого темы",
         "dynamic_content_help": "Обновлять тему, когда включено обновление данных форума.",
         "colorize_the_page": "Цветовое оформление элементов форума",
-        theme_tab: 'Тема', theme_live_help: 'Изменения сразу видны на форуме. Сохраните их, чтобы оставить.',
-        forum_theme: 'Тема форума', theme_original: 'Оригинальная', theme_ocean: 'Океан', theme_forest: 'Лес', theme_custom: 'Своя',
-        theme_background: 'Свой фон', theme_surface: 'Свои панели', theme_accent: 'Свои ссылки',
-        theme_header: 'Заголовки', theme_rows: 'Чередующиеся строки', theme_text: 'Текст', theme_border: 'Границы',
-        theme_plum: 'Слива', theme_amber: 'Янтарь',
         "custom_tags": "Цветные метки тем",
         "display_ajax_loader": "Показывать индикаторы загрузки",
         "title_format": "Заголовок вкладки браузера",
@@ -299,8 +289,6 @@
     const PREVIEW_STORAGE_KEY = 'rin-enhanced:config-preview:v1';
     const DEFAULTS = {
         script_enabled: true, ui_language: 'auto', infinite_scrolling: true,
-        forum_theme: 'original', theme_background: '#181818', theme_surface: '#282828', theme_accent: '#99ccee',
-        theme_header: '#303030', theme_rows: '#222222', theme_text: '#dddddd', theme_border: '#555555',
         mentioning: '[b][url=%u]%m[/url][/b], [url=%p]post[/url]',
         steam_db_link: true, scs_main_topic_link: true, copy_link_button: true, full_path_post_links: true,
         dynamic_function: true, dynamic_content: true, friend_buttons: true,
@@ -320,7 +308,7 @@
     };
     let root, dialog, trigger, controller, languageObserver, baseline, savedOptions;
     let preview = false, connected = false, opener = null, originalOverflow = '';
-    let statusKey = null, saveHandler = null, themePreviewHandler = null, saving = false;
+    let statusKey = null, saveHandler = null, saving = false;
 
     function control(id) { return root?.querySelector('#' + id); }
 
@@ -436,7 +424,6 @@
         control('rin-login-note').hidden = connected;
         root.querySelectorAll('[data-option], [data-search-option]').forEach(input => {
             const needsAccount = input.getAttribute('need-connected') === 'true' && !connected;
-            const needsCustomTheme = input.id.startsWith('theme_') && control('forum_theme').value !== 'custom';
             const needsDynamic = input.id === 'dynamic_content' && !control('dynamic_function').checked;
             const needsPreviewMaster = input.id !== 'previews_enabled' && Boolean(input.closest('#rin-preview-children')) && !control('previews_enabled').checked;
             const needsPreview = ['topic_preview_style', 'cover_view_mode', 'topic_preview_option'].includes(input.id) && !control('topic_preview').checked;
@@ -444,7 +431,7 @@
             const needsForumPreview = input.id === 'topic_preview_option' && control('topic_preview_style').value !== 'forum';
             const needsSearch = (input.hasAttribute('data-search-option') || input.hasAttribute('data-requires-search')) && !control('special_search').checked;
             const needsScsFilter = input.id === 'apply_in_scs' && Number(control('hide_scs').value) === 0;
-            input.disabled = needsAccount || needsCustomTheme || needsDynamic || needsPreviewMaster || needsPreview || needsCover || needsForumPreview || needsSearch || needsScsFilter;
+            input.disabled = needsAccount || needsDynamic || needsPreviewMaster || needsPreview || needsCover || needsForumPreview || needsSearch || needsScsFilter;
             const row = input.closest('.rin-setting');
             if (row) row.dataset.rinDisabled = String(input.disabled);
             const hint = input.getAttribute('aria-describedby');
@@ -467,9 +454,6 @@
     }
 
     function selectPanel(id, focus = false) {
-        root.dataset.rinThemeEditing = String(id === 'theme');
-        dialog.setAttribute('aria-modal', String(id !== 'theme'));
-        if (!root.hidden) document.body.style.overflow = id === 'theme' ? originalOverflow : 'hidden';
         root.querySelectorAll('[data-panel]').forEach(tab => {
             const selected = tab.dataset.panel === id;
             tab.setAttribute('aria-selected', String(selected));
@@ -485,7 +469,7 @@
         if (!root || !root.hidden) return;
         opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : trigger;
         originalOverflow = document.body.style.overflow;
-        document.body.style.overflow = root.dataset.rinThemeEditing === 'true' ? originalOverflow : 'hidden';
+        document.body.style.overflow = 'hidden';
         root.hidden = false;
         trigger?.setAttribute('aria-expanded', 'true');
         statusKey = null;
@@ -498,7 +482,6 @@
         if (!root || root.hidden) return;
         if (restore && baseline) {
             writeOptions(baseline);
-            previewTheme();
             statusKey = null;
             applyLanguage();
             updateStatus();
@@ -507,16 +490,6 @@
         document.body.style.overflow = originalOverflow;
         trigger?.setAttribute('aria-expanded', 'false');
         if (opener?.isConnected) opener.focus();
-    }
-
-    function previewTheme() {
-        if (preview) return;
-        const theme = {};
-        for (const id of ['forum_theme', 'theme_background', 'theme_surface', 'theme_accent', 'theme_header', 'theme_rows', 'theme_text', 'theme_border']) {
-            theme[id] = control(id).value;
-        }
-        if (themePreviewHandler) themePreviewHandler(theme);
-        else window.postMessage({ type: 'rin-enhanced:theme-preview', theme }, window.location.origin);
     }
 
     function focusableElements() {
@@ -530,7 +503,7 @@
             event.preventDefault();
             event.stopPropagation();
             close();
-        } else if (event.key === 'Tab' && root.dataset.rinThemeEditing !== 'true') {
+        } else if (event.key === 'Tab') {
             const elements = focusableElements();
             const first = elements[0], last = elements[elements.length - 1];
             if (!first) { event.preventDefault(); dialog.focus(); return; }
@@ -595,7 +568,6 @@
 
     function init(settings, callbacks) {
         if (callbacks && Object.hasOwn(callbacks, 'onSave')) saveHandler = typeof callbacks.onSave === 'function' ? callbacks.onSave : null;
-        if (callbacks && Object.hasOwn(callbacks, 'onThemePreview')) themePreviewHandler = typeof callbacks.onThemePreview === 'function' ? callbacks.onThemePreview : null;
         const nextRoot = document.getElementById('wholeWindow');
         if (!nextRoot) return api;
         if (root === nextRoot && controller) {
@@ -606,7 +578,6 @@
         languageObserver?.disconnect();
         root = nextRoot;
         dialog = control('configWindow');
-        root.dataset.rinThemeEditing = 'false';
         trigger = document.getElementById('configButton');
         controller = new window.AbortController();
         const listenerOptions = { signal: controller.signal };
@@ -645,7 +616,6 @@
         const onInput = event => {
             if (!event.target.matches('[data-option], [data-search-option]')) return;
             statusKey = null;
-            if (event.target.id === 'forum_theme' || event.target.id.startsWith('theme_')) previewTheme();
             if (event.target.id === 'ui_language') applyLanguage();
             updateDependencies();
             updateStatus();

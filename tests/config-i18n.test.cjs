@@ -39,19 +39,6 @@ function submit(ctx) {
     ctx.document.getElementById('rin-config-form').dispatchEvent(new ctx.window.Event('submit', { bubbles: true, cancelable: true }));
 }
 
-test('theme changes preview immediately and cancel restores the saved theme', t => {
-    const ctx = setup(t);
-    const previews = [];
-    ctx.api.init({ forum_theme: 'original' }, { onThemePreview: theme => previews.push(theme) });
-    ctx.api.open();
-    ctx.document.getElementById('rin-tab-theme').click();
-    assert.equal(ctx.root.dataset.rinThemeEditing, 'true');
-    assert.equal(ctx.document.getElementById('configWindow').getAttribute('aria-modal'), 'false');
-    change(ctx, 'forum_theme', 'ocean');
-    assert.equal(previews.at(-1).forum_theme, 'ocean');
-    ctx.api.close();
-    assert.equal(previews.at(-1).forum_theme, 'original');
-});
 
 test('settings are self-contained, vanilla and include one mention field plus all new options', t => {
     assert.doesNotMatch(script, /\bjQuery\b|\$\(/);
@@ -260,9 +247,9 @@ test('focus remains in the dialog and keyboard tabs select their corresponding p
     assert.equal(ctx.document.activeElement, first);
     const tab = ctx.document.getElementById('rin-tab-general');
     tab.dispatchEvent(new ctx.window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-    assert.equal(ctx.document.getElementById('rin-panel-theme').hidden, false);
+    assert.equal(ctx.document.getElementById('rin-panel-reading').hidden, false);
     assert.equal(ctx.document.getElementById('rin-panel-general').hidden, true);
-    assert.equal(ctx.document.activeElement.id, 'rin-tab-theme');
+    assert.equal(ctx.document.activeElement.id, 'rin-tab-reading');
 });
 
 test('account detection ignores translated text and dependent controls retain their values', t => {

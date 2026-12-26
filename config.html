@@ -9,7 +9,6 @@
 <div id="rin-login-note" class="rin-notice" hidden data-i18n="login_note">Sign in to the forum to use account features.</div>
 <nav class="rin-settings-nav" role="tablist" aria-label="Settings sections" data-i18n-aria="sections">
 <button type="button" role="tab" id="rin-tab-general" aria-controls="rin-panel-general" aria-selected="true" data-panel="general"><span data-i18n="general">General</span></button>
-<button type="button" role="tab" id="rin-tab-theme" aria-controls="rin-panel-theme" aria-selected="false" tabindex="-1" data-panel="theme"><span data-i18n="theme_tab">Theme</span></button>
 <button type="button" role="tab" id="rin-tab-reading" aria-controls="rin-panel-reading" aria-selected="false" tabindex="-1" data-panel="reading"><span data-i18n="reading">Reading</span></button>
 <button type="button" role="tab" id="rin-tab-replies" aria-controls="rin-panel-replies" aria-selected="false" tabindex="-1" data-panel="replies"><span data-i18n="replies">Replies</span></button>
 <button type="button" role="tab" id="rin-tab-community" aria-controls="rin-panel-community" aria-selected="false" tabindex="-1" data-panel="community"><span data-i18n="community">Community</span></button>
@@ -26,18 +25,6 @@
 <label class="rin-setting" for="custom_tags"><span><span data-i18n="custom_tags">Color topic tags</span></span><input id="custom_tags" data-option type="checkbox"></label>
 <label class="rin-setting" for="display_ajax_loader"><span><span data-i18n="display_ajax_loader">Show loading indicators</span></span><input id="display_ajax_loader" data-option type="checkbox"></label>
 <div class="rin-setting rin-setting-stack"><label for="title_format" data-i18n="title_format">Browser tab title</label><input id="title_format" data-option aria-describedby="title_format_help" type="text" spellcheck="false"><small id="title_format_help" data-i18n="title_format_help">%C forum · %S section · %T topic title · %RT title without tags</small></div>
-</section>
-<section class="rin-settings-panel" id="rin-panel-theme" role="tabpanel" aria-labelledby="rin-tab-theme" hidden>
-<div class="rin-section-heading"><h2 data-i18n="forum_theme">Forum theme</h2></div>
-<div class="rin-setting"><label for="forum_theme" data-i18n="forum_theme">Forum theme</label><select id="forum_theme" data-option><option value="original" data-i18n="theme_original">Original</option><option value="ocean" data-i18n="theme_ocean">Ocean</option><option value="forest" data-i18n="theme_forest">Forest</option><option value="plum" data-i18n="theme_plum">Plum</option><option value="amber" data-i18n="theme_amber">Amber</option><option value="custom" data-i18n="theme_custom">Custom</option></select></div>
-<div class="rin-setting"><label for="theme_background" data-i18n="theme_background">Custom background</label><input id="theme_background" data-option type="color"></div>
-<div class="rin-setting"><label for="theme_surface" data-i18n="theme_surface">Custom panels</label><input id="theme_surface" data-option type="color"></div>
-<div class="rin-setting"><label for="theme_accent" data-i18n="theme_accent">Custom links</label><input id="theme_accent" data-option type="color"></div>
-<div class="rin-setting"><label for="theme_header" data-i18n="theme_header">Headers</label><input id="theme_header" data-option type="color"></div>
-<div class="rin-setting"><label for="theme_rows" data-i18n="theme_rows">Alternate rows</label><input id="theme_rows" data-option type="color"></div>
-<div class="rin-setting"><label for="theme_text" data-i18n="theme_text">Text</label><input id="theme_text" data-option type="color"></div>
-<div class="rin-setting"><label for="theme_border" data-i18n="theme_border">Borders</label><input id="theme_border" data-option type="color"></div>
-<small data-i18n="theme_live_help">Changes preview on the forum immediately. Save to keep them.</small>
 </section>
 <section class="rin-settings-panel" id="rin-panel-reading" role="tabpanel" aria-labelledby="rin-tab-reading" hidden><div class="rin-section-heading"><h2 data-i18n="reading_heading">Topics &amp; links</h2></div>
 <div class="rin-setting"><label for="change_topic_link" data-i18n="change_topic_link">Open topic titles at</label><select id="change_topic_link" data-option data-value-type="number"><option value="0" data-i18n="change_topic_link_0">First post</option><option value="1" data-i18n="change_topic_link_1">First unread post</option><option value="2" data-i18n="change_topic_link_2">Last post</option></select></div>
