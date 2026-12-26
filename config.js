@@ -55,6 +55,10 @@
         "dynamic_function_help": "Refresh messages, online users and forum time every minute.",
         "dynamic_content": "Live topic content",
         "dynamic_content_help": "Refresh topic content while live forum updates are enabled.",
+        transfer: 'Import / Export', transfer_code: 'Settings code', export_code: 'Export code', import_code: 'Import code',
+        transfer_help: 'Export your settings or paste a code to import. Save changes to keep an import.',
+        transfer_ready: 'Code ready. Copy it to keep a backup.', transfer_ok: 'Settings imported into the form. Save to apply.',
+        transfer_error: 'Invalid or unsupported settings code.',
         "colorize_the_page": "Add color to forum elements",
         "custom_tags": "Color topic tags",
         "display_ajax_loader": "Show loading indicators",
@@ -196,6 +200,10 @@
         "dynamic_function_help": "Обновлять личные сообщения, список пользователей и время каждую минуту.",
         "dynamic_content": "Обновление содержимого темы",
         "dynamic_content_help": "Обновлять тему, когда включено обновление данных форума.",
+        transfer: 'Импорт / Экспорт', transfer_code: 'Код настроек', export_code: 'Экспорт', import_code: 'Импорт',
+        transfer_help: 'Экспортируйте настройки или вставьте код. Сохраните изменения после импорта.',
+        transfer_ready: 'Код готов. Скопируйте его для резервной копии.', transfer_ok: 'Настройки импортированы. Сохраните изменения.',
+        transfer_error: 'Недействительный или неподдерживаемый код.',
         "colorize_the_page": "Цветовое оформление элементов форума",
         "custom_tags": "Цветные метки тем",
         "display_ajax_loader": "Показывать индикаторы загрузки",
@@ -383,6 +391,40 @@
                 if (input.tagName === 'SELECT' && input.selectedIndex < 0) input.value = String(fallback[input.id]);
             }
         });
+    }
+
+    function exportSettingsCode() {
+        return 'RIN1.' + window.btoa(encodeURIComponent(JSON.stringify(readOptions())));
+    }
+
+    function importSettingsCode(code) {
+        if (typeof code !== 'string' || code.length > 100000 || !code.trim().startsWith('RIN1.')) throw new Error('Invalid code');
+        const values = JSON.parse(decodeURIComponent(window.atob(code.trim().slice(5))));
+        if (!values || typeof values !== 'object' || Array.isArray(values)) throw new Error('Invalid settings');
+        const validated = { ...readOptions(), special_search_parameter: { ...readOptions().special_search_parameter } };
+        let count = 0;
+        root.querySelectorAll('[data-option], [data-search-option]').forEach(input => {
+            const source = input.hasAttribute('data-search-option') ? values.special_search_parameter : values;
+            if (!source || !Object.hasOwn(source, input.id)) return;
+            const value = source[input.id];
+            const expected = input.type === 'checkbox' ? 'boolean' :
+                input.type === 'number' || input.dataset.valueType === 'number' ? 'number' : 'string';
+            if (typeof value !== expected || expected === 'number' && !Number.isFinite(value)) throw new Error('Invalid value');
+            const probe = input.cloneNode(true);
+            probe.disabled = false;
+            if (expected !== 'boolean') {
+                probe.value = String(value);
+                if (probe.value !== String(value) || !probe.checkValidity()) throw new Error('Invalid value');
+            }
+            const target = input.hasAttribute('data-search-option') ? validated.special_search_parameter : validated;
+            target[input.id] = value;
+            count++;
+        });
+        if (!count) throw new Error('No settings');
+        writeOptions(validated);
+        statusKey = null;
+        applyLanguage();
+        updateStatus();
     }
 
     function setOptions(settings = {}) {
@@ -590,6 +632,21 @@
         control('rin-config-close').addEventListener('click', () => close(), listenerOptions);
         control('rin-config-cancel').addEventListener('click', () => close(), listenerOptions);
         control('rin-config-form').addEventListener('submit', save, listenerOptions);
+        control('rin-export').addEventListener('click', () => {
+            const field = control('rin-transfer-code');
+            field.value = exportSettingsCode();
+            field.focus();
+            field.select();
+            control('rin-transfer-status').textContent = translate('transfer_ready');
+        }, listenerOptions);
+        control('rin-import').addEventListener('click', () => {
+            try {
+                importSettingsCode(control('rin-transfer-code').value);
+                control('rin-transfer-status').textContent = translate('transfer_ok');
+            } catch {
+                control('rin-transfer-status').textContent = translate('transfer_error');
+            }
+        }, listenerOptions);
         root.addEventListener('click', event => { if (event.target === root) close(); }, listenerOptions);
         document.addEventListener('keydown', onKeydown, listenerOptions);
         root.querySelectorAll('[data-panel]').forEach(tab => {

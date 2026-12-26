@@ -13,6 +13,7 @@
 <button type="button" role="tab" id="rin-tab-replies" aria-controls="rin-panel-replies" aria-selected="false" tabindex="-1" data-panel="replies"><span data-i18n="replies">Replies</span></button>
 <button type="button" role="tab" id="rin-tab-community" aria-controls="rin-panel-community" aria-selected="false" tabindex="-1" data-panel="community"><span data-i18n="community">Community</span></button>
 <button type="button" role="tab" id="rin-tab-search" aria-controls="rin-panel-search" aria-selected="false" tabindex="-1" data-panel="search"><span data-i18n="search">Search</span></button>
+<button type="button" role="tab" id="rin-tab-transfer" aria-controls="rin-panel-transfer" aria-selected="false" tabindex="-1" data-panel="transfer"><span data-i18n="transfer">Import / Export</span></button>
 </nav>
 <form id="rin-config-form" novalidate><fieldset id="config">
 <section class="rin-settings-panel" id="rin-panel-general" role="tabpanel" aria-labelledby="rin-tab-general"><div class="rin-section-heading"><h2 data-i18n="general_heading">Browsing &amp; updates</h2></div>
@@ -87,6 +88,15 @@
 <div class="rin-setting"><label for="returnFirst" data-i18n="returnFirst">Post excerpt length (characters)</label><input id="returnFirst" data-search-option aria-describedby="returnFirst_help" type="number" min="-1"><small id="returnFirst_help" data-i18n="returnFirst_help">−1 = complete post</small></div>
 <label class="rin-setting" for="showFriends"><span><span data-i18n="showFriends">Suggest friends in author search</span></span><input id="showFriends" data-search-option need-connected="true" type="checkbox"></label>
 </div>
+</div>
+</section>
+<section class="rin-settings-panel" id="rin-panel-transfer" role="tabpanel" aria-labelledby="rin-tab-transfer" hidden>
+<div class="rin-setting rin-setting-stack">
+<label for="rin-transfer-code" data-i18n="transfer_code">Settings code</label>
+<textarea id="rin-transfer-code" rows="5" spellcheck="false"></textarea>
+<small data-i18n="transfer_help">Export your current settings or paste a code to import. Save changes to keep an import.</small>
+<div class="rin-footer-actions"><button type="button" id="rin-export" data-i18n="export_code">Export code</button><button type="button" id="rin-import" data-i18n="import_code">Import code</button></div>
+<small id="rin-transfer-status" role="status" aria-live="polite"></small>
 </div>
 </section>
 </fieldset></form>

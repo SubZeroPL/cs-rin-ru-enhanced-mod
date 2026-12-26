@@ -39,6 +39,24 @@ function submit(ctx) {
     ctx.document.getElementById('rin-config-form').dispatchEvent(new ctx.window.Event('submit', { bubbles: true, cancelable: true }));
 }
 
+test('settings codes round-trip Unicode and search options without saving invalid imports', t => {
+    const ctx = setup(t);
+    ctx.api.open();
+    change(ctx, 'mentioning', '[b]Привет %m[/b]');
+    ctx.document.getElementById('rin-export').click();
+    const field = ctx.document.getElementById('rin-transfer-code');
+    const code = field.value;
+    assert.match(code, /^RIN1\./);
+    change(ctx, 'mentioning', 'different');
+    field.value = code;
+    ctx.document.getElementById('rin-import').click();
+    assert.equal(ctx.document.getElementById('mentioning').value, '[b]Привет %m[/b]');
+    field.value = 'RIN1.invalid';
+    ctx.document.getElementById('rin-import').click();
+    assert.equal(ctx.document.getElementById('mentioning').value, '[b]Привет %m[/b]');
+    assert.match(ctx.document.getElementById('rin-transfer-status').textContent, /Invalid/);
+});
+
 
 test('settings are self-contained, vanilla and include one mention field plus all new options', t => {
     assert.doesNotMatch(script, /\bjQuery\b|\$\(/);
