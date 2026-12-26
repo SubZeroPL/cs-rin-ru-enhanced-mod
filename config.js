@@ -59,6 +59,8 @@
         theme_tab: 'Theme', theme_live_help: 'Changes preview on the forum immediately. Save to keep them.',
         forum_theme: 'Forum theme', theme_original: 'Original', theme_ocean: 'Ocean', theme_forest: 'Forest', theme_custom: 'Custom',
         theme_background: 'Custom background', theme_surface: 'Custom panels', theme_accent: 'Custom links',
+        theme_header: 'Headers', theme_rows: 'Alternate rows', theme_text: 'Text', theme_border: 'Borders',
+        theme_plum: 'Plum', theme_amber: 'Amber',
         "custom_tags": "Color topic tags",
         "display_ajax_loader": "Show loading indicators",
         "title_format": "Browser tab title",
@@ -203,6 +205,8 @@
         theme_tab: 'Тема', theme_live_help: 'Изменения сразу видны на форуме. Сохраните их, чтобы оставить.',
         forum_theme: 'Тема форума', theme_original: 'Оригинальная', theme_ocean: 'Океан', theme_forest: 'Лес', theme_custom: 'Своя',
         theme_background: 'Свой фон', theme_surface: 'Свои панели', theme_accent: 'Свои ссылки',
+        theme_header: 'Заголовки', theme_rows: 'Чередующиеся строки', theme_text: 'Текст', theme_border: 'Границы',
+        theme_plum: 'Слива', theme_amber: 'Янтарь',
         "custom_tags": "Цветные метки тем",
         "display_ajax_loader": "Показывать индикаторы загрузки",
         "title_format": "Заголовок вкладки браузера",
@@ -296,6 +300,7 @@
     const DEFAULTS = {
         script_enabled: true, ui_language: 'auto', infinite_scrolling: true,
         forum_theme: 'original', theme_background: '#181818', theme_surface: '#282828', theme_accent: '#99ccee',
+        theme_header: '#303030', theme_rows: '#222222', theme_text: '#dddddd', theme_border: '#555555',
         mentioning: '[b][url=%u]%m[/url][/b], [url=%p]post[/url]',
         steam_db_link: true, scs_main_topic_link: true, copy_link_button: true, full_path_post_links: true,
         dynamic_function: true, dynamic_content: true, friend_buttons: true,
@@ -431,7 +436,7 @@
         control('rin-login-note').hidden = connected;
         root.querySelectorAll('[data-option], [data-search-option]').forEach(input => {
             const needsAccount = input.getAttribute('need-connected') === 'true' && !connected;
-            const needsCustomTheme = ['theme_background', 'theme_surface', 'theme_accent'].includes(input.id) && control('forum_theme').value !== 'custom';
+            const needsCustomTheme = input.id.startsWith('theme_') && control('forum_theme').value !== 'custom';
             const needsDynamic = input.id === 'dynamic_content' && !control('dynamic_function').checked;
             const needsPreviewMaster = input.id !== 'previews_enabled' && Boolean(input.closest('#rin-preview-children')) && !control('previews_enabled').checked;
             const needsPreview = ['topic_preview_style', 'cover_view_mode', 'topic_preview_option'].includes(input.id) && !control('topic_preview').checked;
@@ -504,7 +509,7 @@
     function previewTheme() {
         if (preview) return;
         const theme = {};
-        for (const id of ['forum_theme', 'theme_background', 'theme_surface', 'theme_accent']) {
+        for (const id of ['forum_theme', 'theme_background', 'theme_surface', 'theme_accent', 'theme_header', 'theme_rows', 'theme_text', 'theme_border']) {
             theme[id] = control(id).value;
         }
         window.postMessage({ type: 'rin-enhanced:theme-preview', theme }, window.location.origin);
@@ -634,7 +639,7 @@
         const onInput = event => {
             if (!event.target.matches('[data-option], [data-search-option]')) return;
             statusKey = null;
-            if (['forum_theme', 'theme_background', 'theme_surface', 'theme_accent'].includes(event.target.id)) previewTheme();
+            if (event.target.id === 'forum_theme' || event.target.id.startsWith('theme_')) previewTheme();
             if (event.target.id === 'ui_language') applyLanguage();
             updateDependencies();
             updateStatus();
