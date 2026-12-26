@@ -8,10 +8,10 @@ const quickReplyPanel = document.getElementById('postform');
 function applyForumTheme(themeOptions) {
     let style = document.getElementById('rin-forum-theme-style');
     const palettes = {
-        ocean: ['#0b1926', '#193748', '#80caff', '#245674', '#142e40', '#dcefff', '#386782'],
-        forest: ['#101d16', '#24382a', '#9cdbab', '#36583c', '#1b3022', '#e1efdf', '#45644b'],
-        plum: ['#211525', '#38263e', '#e6a8ff', '#593467', '#302036', '#f4e3fa', '#684773'],
-        amber: ['#21170d', '#38291a', '#ffc674', '#59401e', '#302315', '#fae8cc', '#705532'],
+        ocean: ['#111923', '#202c39', '#83baff', '#30465c', '#243242', '#d8e2ed', '#394b5e'],
+        forest: ['#151c19', '#25322b', '#92c9a5', '#34493c', '#29372f', '#dbe6dd', '#405347'],
+        plum: ['#1d1722', '#302637', '#c8a4e8', '#493550', '#352b3c', '#e8ddea', '#514359'],
+        amber: ['#211b15', '#332a20', '#e2b875', '#493823', '#392e23', '#ebe0cf', '#514434'],
         custom: [themeOptions.theme_background, themeOptions.theme_surface, themeOptions.theme_accent,
             themeOptions.theme_header || '#303030', themeOptions.theme_rows || '#222222',
             themeOptions.theme_text || '#dddddd', themeOptions.theme_border || '#555555'],
@@ -29,15 +29,18 @@ function applyForumTheme(themeOptions) {
                 background: ${background} !important;
                 color: ${text};
             }
-            body :is(.row1,.row2,.row3,.row4,.row1:hover,.row2:hover,.panel,.navbar,.headerbar,
+            body :is(.row1,.row2,.row3,.row4,.panel,.navbar,.headerbar,
                 .forabg,.forumbg,.bg1,.bg2,.bg3,.cat,.cathead,.post,.postbody,.profile,.inner,
                 blockquote,pre,.quote,.codebox,.attachbox,.rules,.pagination,.dropdown-contents,
-                table,tbody,tr,td,th,fieldset,.postcontainer,.postheader,.topic-actions,
+                td,th,fieldset,.postcontainer,.postheader,.topic-actions,
                 .dropdown,.menu-select,.content,.cp-main,.tabs,.tab,.tab > a) {
                 background: ${surface} !important;
                 border-color: ${border} !important;
             }
-            body :is(.row2,.row3,.row4) { background: ${rows} !important; }
+            body :is(table,tbody,tr) { background: transparent !important; }
+            body :is(td,th).row1, body :is(td,th).row4 { background: ${surface} !important; }
+            body :is(td,th).row2, body :is(td,th).row3 { background: ${rows} !important; }
+            body :is(td,th).row1:hover, body :is(td,th).row2:hover { background: ${header} !important; }
             body :is(.cat,.catdiv,.cathead,.headerbar,.forabg,.forumbg,#wrapnav,#pageheader,#datebar) {
                 background: ${header} !important;
                 border-color: ${border} !important;
@@ -51,6 +54,12 @@ function applyForumTheme(themeOptions) {
                 border-color: ${border} !important;
             }
             body :is(a,a:visited,a:hover,.topictitle,.postlink):not(#wholeWindow *) { color: ${accent} !important; }
+            body :is(.topictitle,a.topictitle) :is(span[style*="color"],font[color]) {
+                color: ${text} !important;
+            }
+            body :is(img[src*="forum_unread"],img[src*="forum_read"],img[src*="topic_unread"],img[src*="topic_read"]) {
+                filter: grayscale(.65);
+            }
             body :is(.postbody,.postdetails,.gensmall,.gen,.content,td,th),
             #page-footer, #page-header { color: ${text} !important; }
             body :is(a,button):focus-visible { outline-color: ${accent}; }
