@@ -4,7 +4,7 @@
 // @name:pt         CS.RIN.RU Melhorado
 // @name:ru         CS.RIN.RU Улучшенный
 // @namespace       Royalgamer06
-// @version         2.0.0-beta.20
+// @version         2.0.0-beta.21
 // @description     Enhance your experience at CS.RIN.RU - Steam Underground Community.
 // @description:fr  Améliorez votre expérience sur CS.RIN.RU - Steam Underground Community.
 // @description:pt  Melhorar a sua experiência no CS.RIN.RU - Steam Underground Community.
@@ -3477,10 +3477,25 @@ if (options.script_enabled) {
     if (palette && palette.every(color => /^#[0-9a-f]{6}$/i.test(color))) {
         const [background, surface, accent] = palette;
         GM_addStyle(`
-            body, #wrap, #page-body { background-color: ${background} !important; }
-            .row1, .row2, .row3, .row1:hover, .row2:hover, .panel, .navbar,
-            .headerbar, .forabg, .forumbg, th, .cat, .cathead { background-color: ${surface} !important; }
-            #page-body a:not(.button):not(.rin-forum-button), #wrap a:not(.button):not(.rin-forum-button) { color: ${accent}; }
+            html, body, #wrap, #page-body, #page-footer, #page-header {
+                background: ${background} !important;
+            }
+            #wrap :is(.row1,.row2,.row3,.row4,.row1:hover,.row2:hover,.panel,.navbar,.headerbar,
+                .forabg,.forumbg,.bg1,.bg2,.bg3,.cat,.cathead,.post,.postbody,.profile,.inner,
+                blockquote,pre,.quote,.codebox,.attachbox,.rules,.pagination,.dropdown-contents),
+            #wrap th, #wrap td.row1, #wrap td.row2, #wrap td.row3 {
+                background: ${surface} !important;
+                border-color: ${accent}55 !important;
+            }
+            #wrap :is(input:not([type=checkbox]):not([type=radio]),textarea,select,button,.button,.btnlite,.btnmain,.button2) {
+                background: ${surface} !important;
+                color: #eee !important;
+                border-color: ${accent}88 !important;
+            }
+            #wrap :is(a,a:visited,a:hover,.topictitle,.postlink) { color: ${accent} !important; }
+            #wrap :is(.postbody,.postdetails,.gensmall,.gen,.content,td,th),
+            #page-footer, #page-header { color: #ddd; }
+            #wrap :is(a,button):focus-visible { outline-color: ${accent}; }
         `);
     }
     GM_addStyle(`
