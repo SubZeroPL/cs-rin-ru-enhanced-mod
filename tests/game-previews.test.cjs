@@ -146,6 +146,9 @@ test('announcements and stickies remain in native rows in every cover mode', t =
             ctx.setupGameTopicPreviews();
             assert.equal(row.classList.contains('rin-game-source-row'), false);
             assert.equal(ctx.document.querySelector('.rin-game-grid-card'), null);
+            assert.equal(ctx.previewCalls.length, 1, 'native forum preview is bound');
+            ctx.setupGameTopicPreviews();
+            assert.equal(ctx.previewCalls.length, 1, 'binding is not duplicated');
             row.querySelector('a').dispatchEvent(new ctx.window.MouseEvent('mouseenter'));
             assert.equal(ctx.requests.length, 0);
         }

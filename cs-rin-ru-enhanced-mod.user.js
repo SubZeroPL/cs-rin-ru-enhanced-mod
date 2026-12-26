@@ -4,7 +4,7 @@
 // @name:pt         CS.RIN.RU Melhorado
 // @name:ru         CS.RIN.RU Улучшенный
 // @namespace       Royalgamer06
-// @version         2.0.0-beta.30
+// @version         2.0.0-beta.31
 // @description     Enhance your experience at CS.RIN.RU - Steam Underground Community.
 // @description:fr  Améliorez votre expérience sur CS.RIN.RU - Steam Underground Community.
 // @description:pt  Melhorar a sua experiência no CS.RIN.RU - Steam Underground Community.
@@ -2906,11 +2906,20 @@ function setupGameTopicPreviews(root = document) {
     const style = options.topic_preview_style;
     if (options.previews_enabled === false || !options.topic_preview || style !== 'steam' || !gamePreviewForumId()) return false;
     addGamePreviewStyles();
+    const sources = Array.from(root.querySelectorAll('a.topictitle'), gamePreviewSource).filter(Boolean);
+    for (const source of sources.filter(isNativeGridTopic)) {
+        if (gamePreviewBindings.get(source.link) === 'forum') continue;
+        const link = getTopicPreviewLink(source.link);
+        if (link) {
+            gamePreviewBindings.set(source.link, 'forum');
+            previewElement(source.link, link, getTopicPreviewIndex);
+        }
+    }
     if (['list', 'grid'].includes(options.cover_view_mode)) {
         setupGameGrid(root, options.cover_view_mode);
         return true;
     }
-    Array.from(root.querySelectorAll('a.topictitle'), gamePreviewSource).filter(source => source && !isNativeGridTopic(source))
+    sources.filter(source => !isNativeGridTopic(source))
         .forEach(source => bindGamePreview(source, style));
     return true;
 }
