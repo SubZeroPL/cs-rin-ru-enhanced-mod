@@ -85,7 +85,7 @@
 #configButton:hover, .rin-forum-button:hover { border-color: #aaa; background: #3c3c3c; color: #eee; }
 .rin-toolbar { position: fixed; right: 0; bottom: 0; z-index: 2147482000; display: flex; align-items: flex-end; gap: 7px; }
 .rin-toolbar :is(#rin-chat-toggle, #rin-quick-reply-toggle) { position: static; margin: 0; min-width: 50px; min-height: 40px; }
-.rin-toolbar #rin-chat-toggle { width: 5vw; height: 3vh; }
+.rin-toolbar #rin-chat-toggle { order: 1; width: 5vw; height: 3vh; }
 .rin-toolbar .rin-forum-button[aria-expanded="true"] { border-color: #aaa; background: #444; }
 #chatDiv.rin-chat-panel { display: flex; flex-direction: column; width: 25%; min-width: min(425px, calc(100vw - 1em)); height: 70%; overflow: hidden; border: .5em solid black; background: #1c1c1c; }
 #chatDiv .rin-chat-actions { position: absolute; top: 3px; right: 4px; display: flex; gap: 3px; z-index: 1; }
