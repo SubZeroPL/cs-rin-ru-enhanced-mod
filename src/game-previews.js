@@ -182,7 +182,7 @@ function gamePreviewMeta(data) {
     return meta;
 }
 
-function renderCoverPreview(data, topicLink = null) {
+function renderCoverPreview(data, topicLink = null, showDescription = false) {
     const card = document.createElement('article');
     card.className = 'rin-cover-preview-card';
     const target = document.createElement('a');
@@ -193,7 +193,14 @@ function renderCoverPreview(data, topicLink = null) {
     const review = document.createElement('div'); review.className = 'rin-game-preview-review';
     review.textContent = data.review.percent === null ? data.review.text : `${data.review.percent}% · ${data.review.total.toLocaleString()} reviews`;
     const tags = document.createElement('div'); tags.className = 'rin-game-preview-tags'; tags.textContent = data.genres.join(' · ');
-    body.append(title, gamePreviewMeta(data), review, tags);
+    body.append(title, gamePreviewMeta(data));
+    if (showDescription && data.description) {
+        const description = document.createElement('p');
+        description.className = 'rin-game-preview-description';
+        description.textContent = data.description;
+        body.append(description);
+    }
+    body.append(review, tags);
     card.append(target, body);
     return card;
 }
@@ -325,7 +332,7 @@ function loadGameGridCard(card, source) {
     if (card.dataset.rinLoaded) return;
     card.dataset.rinLoaded = 'pending';
     loadGamePreview(source).then(data => {
-        if (card.isConnected) card.replaceChildren(renderCoverPreview(data, source.url));
+        if (card.isConnected) card.replaceChildren(renderCoverPreview(data, source.url, card.closest('.rin-game-grid-list') !== null));
         card.dataset.rinLoaded = 'done';
     }).catch(error => {
         if (error.code === GAME_PREVIEW_NOT_FOUND) {
@@ -396,6 +403,7 @@ function addGamePreviewStyles() {
         .rin-game-preview-meta button,.rin-game-preview-meta a,.rin-steam-preview-actions a { border:0;background:transparent;color:#9fcbe8!important;font:11px Verdana,sans-serif;text-decoration:underline;cursor:pointer;padding:0; }
         .rin-game-preview-review { display:block;margin:6px 0;color:#a8d59b; }
         .rin-game-preview-tags { color:#aaa;font-size:11px;line-height:1.5; }
+        .rin-game-preview-description { margin:6px 0;color:#c6c6c6;font:12px/1.45 Verdana,sans-serif; }
         .rin-steam-preview-card > img { display:block;width:100%;max-height:230px;object-fit:cover; }
         .rin-steam-preview-body { padding:9px 5px 3px; }
         .rin-steam-preview-body p { margin:7px 0;line-height:1.45; }

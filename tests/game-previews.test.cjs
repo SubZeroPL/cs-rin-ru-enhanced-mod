@@ -95,6 +95,7 @@ test('Steam cover list mode is configured by the Enhanced menu and lazily render
     assert.equal(card.querySelector('.rin-game-preview-title').textContent, 'Valheim');
     assert.match(card.textContent, /90%/);
     assert.match(card.textContent, /Survival/);
+    assert.equal(card.querySelector('.rin-game-preview-description').textContent, 'A brutal exploration game.');
     assert.equal(ctx.requests.some(url => url.includes('/api/storesearch/')), false, 'the first post AppID is preferred');
     assert.equal(ctx.requests.filter(url => url.includes('/api/appdetails')).length, 1);
     ctx.setupGameTopicPreviews();
