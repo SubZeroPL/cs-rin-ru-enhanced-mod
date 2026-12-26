@@ -4,7 +4,7 @@
 // @name:pt         CS.RIN.RU Melhorado
 // @name:ru         CS.RIN.RU Улучшенный
 // @namespace       Royalgamer06
-// @version         2.0.0-beta.29
+// @version         2.0.0-beta.30
 // @description     Enhance your experience at CS.RIN.RU - Steam Underground Community.
 // @description:fr  Améliorez votre expérience sur CS.RIN.RU - Steam Underground Community.
 // @description:pt  Melhorar a sua experiência no CS.RIN.RU - Steam Underground Community.
@@ -2801,8 +2801,12 @@ function renderNativeGridCard(card, source) {
 }
 
 function isNativeGridTopic(source) {
-    if (/^\[(?:important|announcement|sticky|faq|rules?)\b/i.test(source.rawTitle || '')) return true;
-    return Array.from(source.row.querySelectorAll('img')).some(image => /(?:announcement|sticky)/i.test(image.src || ''));
+    // Topic type icons identify announcements and stickies even on translated forums.
+    const markers = Array.from(source.row.querySelectorAll('img, [class*="topic_"]'));
+    return markers.some(element => /(?:announce|sticky|(?:^|[/_-])global(?:[_.-]|$))/i.test([
+        element.getAttribute('src'), element.getAttribute('class'),
+        element.getAttribute('alt'), element.getAttribute('title'),
+    ].join(' '))) || /^(?:\[(?:global\s+announcement|announcement|sticky)\]|(?:global\s+announcement|announcement|sticky)\s*:)/i.test(source.rawTitle || '');
 }
 
 function loadGameGridCard(card, source) {
@@ -2833,14 +2837,20 @@ function observeGameGridCard(card, source) {
 }
 
 function setupGameGrid(root, mode) {
-    const sources = Array.from(root.querySelectorAll('a.topictitle'), gamePreviewSource).filter(Boolean);
+    const sources = Array.from(root.querySelectorAll('a.topictitle'), gamePreviewSource).filter(source => source && !isNativeGridTopic(source));
     if (!sources.length) return;
     let grid = document.getElementById('rin-game-grid');
     if (!grid) {
         grid = document.createElement('section');
         grid.id = 'rin-game-grid';
-        const table = sources[0].row.closest('table');
-        table.before(grid);
+        const row = sources[0].row;
+        const holder = document.createElement('tr');
+        holder.className = 'rin-game-grid-holder';
+        const cell = document.createElement('td');
+        cell.colSpan = Math.max(1, Array.from(row.cells).reduce((total, item) => total + item.colSpan, 0));
+        cell.append(grid);
+        holder.append(cell);
+        row.before(holder);
     }
     grid.className = `rin-game-grid rin-game-grid-${mode}`;
     for (const source of sources) {
@@ -2853,8 +2863,7 @@ function setupGameGrid(root, mode) {
         const title = document.createElement('a'); title.href = source.url; title.textContent = source.title;
         card.append(title);
         grid.append(card);
-        if (isNativeGridTopic(source)) renderNativeGridCard(card, source);
-        else observeGameGridCard(card, source);
+        observeGameGridCard(card, source);
     }
 }
 
@@ -2901,7 +2910,7 @@ function setupGameTopicPreviews(root = document) {
         setupGameGrid(root, options.cover_view_mode);
         return true;
     }
-    Array.from(root.querySelectorAll('a.topictitle'), gamePreviewSource).filter(Boolean)
+    Array.from(root.querySelectorAll('a.topictitle'), gamePreviewSource).filter(source => source && !isNativeGridTopic(source))
         .forEach(source => bindGamePreview(source, style));
     return true;
 }

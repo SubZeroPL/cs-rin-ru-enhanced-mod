@@ -85,7 +85,7 @@ test('Steam preview styles only take over game forums 10 and 22', t => {
 test('Steam cover list mode is configured by the Enhanced menu and lazily renders Steam data', async t => {
     const ctx = setup(t);
     assert.equal(ctx.setupGameTopicPreviews(), true);
-    const row = ctx.document.querySelector('tr');
+    const row = ctx.document.querySelector('tr:not(.rin-game-grid-holder)');
     const card = ctx.document.querySelector('#rin-game-grid [data-topic-id="42"]');
     assert.ok(row.classList.contains('rin-game-source-row'));
     assert.equal(card.textContent, 'Valheim');
@@ -126,7 +126,7 @@ test('non-game topics fall back to the native forum preview in hover and grid mo
 
     const grid = setup(t, { mode: 'grid', gameFound: false });
     grid.setupGameTopicPreviews();
-    const row = grid.document.querySelector('tr');
+    const row = grid.document.querySelector('tr:not(.rin-game-grid-holder)');
     grid.document.querySelector('.rin-game-grid-card').dispatchEvent(new grid.window.MouseEvent('mouseenter'));
     await waitFor(() => grid.previewCalls.length === 1);
     assert.equal(row.classList.contains('rin-game-source-row'), true);
@@ -137,15 +137,19 @@ test('non-game topics fall back to the native forum preview in hover and grid mo
     assert.equal(grid.requests.length, 0, 'grid fallback does not call Steam search or detail APIs');
 });
 
-test('sticky utility topics stay in their original grid position without Steam requests', t => {
-    const ctx = setup(t, { mode: 'grid', gameFound: false, title: '[Important] Forum rules' });
-    ctx.setupGameTopicPreviews();
-    const card = ctx.document.querySelector('.rin-game-grid-card');
-    assert.equal(card.dataset.rinLoaded, 'native');
-    assert.equal(card.textContent, '[Important] Forum rules');
-    assert.equal(ctx.document.querySelector('tr').classList.contains('rin-game-source-row'), true);
-    assert.equal(ctx.previewCalls.length, 1);
-    assert.equal(ctx.requests.length, 0);
+test('announcements and stickies remain in native rows in every cover mode', t => {
+    for (const mode of ['hover', 'list', 'grid']) {
+        for (const icon of ['topic_announce.png', 'global_announce.png', 'global_unread.png', 'topic_sticky.png']) {
+            const ctx = setup(t, { mode, title: 'Forum news' });
+            const row = ctx.document.querySelector('tr');
+            row.insertAdjacentHTML('afterbegin', '<td><img src="' + icon + '"></td>');
+            ctx.setupGameTopicPreviews();
+            assert.equal(row.classList.contains('rin-game-source-row'), false);
+            assert.equal(ctx.document.querySelector('.rin-game-grid-card'), null);
+            row.querySelector('a').dispatchEvent(new ctx.window.MouseEvent('mouseenter'));
+            assert.equal(ctx.requests.length, 0);
+        }
+    }
 });
 
 test('Steam hover stays centered as its content changes and the pointer moves onto the card', async t => {
