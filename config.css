@@ -123,3 +123,13 @@
     #wholeWindow .rin-help-link span { display: none; }
     #wholeWindow .rin-language { width: 100%; justify-content: space-between; }
 }
+/* Keep the forum visible and usable while choosing a theme. */
+#wholeWindow[data-rin-theme-editing="true"] {
+    display: flex; align-items: flex-start; justify-content: flex-end;
+    background: transparent; pointer-events: none; padding: 12px;
+}
+#wholeWindow[data-rin-theme-editing="true"][hidden] { display: none !important; }
+#wholeWindow[data-rin-theme-editing="true"] #configWindow {
+    pointer-events: auto; width: min(440px, 100%); max-height: calc(100dvh - 24px);
+    box-shadow: 0 4px 18px #0006;
+}

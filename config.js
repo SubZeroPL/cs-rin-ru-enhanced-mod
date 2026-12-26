@@ -320,7 +320,7 @@
     };
     let root, dialog, trigger, controller, languageObserver, baseline, savedOptions;
     let preview = false, connected = false, opener = null, originalOverflow = '';
-    let statusKey = null, saveHandler = null, saving = false;
+    let statusKey = null, saveHandler = null, themePreviewHandler = null, saving = false;
 
     function control(id) { return root?.querySelector('#' + id); }
 
@@ -467,6 +467,9 @@
     }
 
     function selectPanel(id, focus = false) {
+        root.dataset.rinThemeEditing = String(id === 'theme');
+        dialog.setAttribute('aria-modal', String(id !== 'theme'));
+        if (!root.hidden) document.body.style.overflow = id === 'theme' ? originalOverflow : 'hidden';
         root.querySelectorAll('[data-panel]').forEach(tab => {
             const selected = tab.dataset.panel === id;
             tab.setAttribute('aria-selected', String(selected));
@@ -482,7 +485,7 @@
         if (!root || !root.hidden) return;
         opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : trigger;
         originalOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
+        document.body.style.overflow = root.dataset.rinThemeEditing === 'true' ? originalOverflow : 'hidden';
         root.hidden = false;
         trigger?.setAttribute('aria-expanded', 'true');
         statusKey = null;
@@ -512,7 +515,8 @@
         for (const id of ['forum_theme', 'theme_background', 'theme_surface', 'theme_accent', 'theme_header', 'theme_rows', 'theme_text', 'theme_border']) {
             theme[id] = control(id).value;
         }
-        window.postMessage({ type: 'rin-enhanced:theme-preview', theme }, window.location.origin);
+        if (themePreviewHandler) themePreviewHandler(theme);
+        else window.postMessage({ type: 'rin-enhanced:theme-preview', theme }, window.location.origin);
     }
 
     function focusableElements() {
@@ -526,7 +530,7 @@
             event.preventDefault();
             event.stopPropagation();
             close();
-        } else if (event.key === 'Tab') {
+        } else if (event.key === 'Tab' && root.dataset.rinThemeEditing !== 'true') {
             const elements = focusableElements();
             const first = elements[0], last = elements[elements.length - 1];
             if (!first) { event.preventDefault(); dialog.focus(); return; }
@@ -591,6 +595,7 @@
 
     function init(settings, callbacks) {
         if (callbacks && Object.hasOwn(callbacks, 'onSave')) saveHandler = typeof callbacks.onSave === 'function' ? callbacks.onSave : null;
+        if (callbacks && Object.hasOwn(callbacks, 'onThemePreview')) themePreviewHandler = typeof callbacks.onThemePreview === 'function' ? callbacks.onThemePreview : null;
         const nextRoot = document.getElementById('wholeWindow');
         if (!nextRoot) return api;
         if (root === nextRoot && controller) {
@@ -601,6 +606,7 @@
         languageObserver?.disconnect();
         root = nextRoot;
         dialog = control('configWindow');
+        root.dataset.rinThemeEditing = 'false';
         trigger = document.getElementById('configButton');
         controller = new window.AbortController();
         const listenerOptions = { signal: controller.signal };

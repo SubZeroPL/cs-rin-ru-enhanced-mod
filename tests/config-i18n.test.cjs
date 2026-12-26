@@ -39,6 +39,20 @@ function submit(ctx) {
     ctx.document.getElementById('rin-config-form').dispatchEvent(new ctx.window.Event('submit', { bubbles: true, cancelable: true }));
 }
 
+test('theme changes preview immediately and cancel restores the saved theme', t => {
+    const ctx = setup(t);
+    const previews = [];
+    ctx.api.init({ forum_theme: 'original' }, { onThemePreview: theme => previews.push(theme) });
+    ctx.api.open();
+    ctx.document.getElementById('rin-tab-theme').click();
+    assert.equal(ctx.root.dataset.rinThemeEditing, 'true');
+    assert.equal(ctx.document.getElementById('configWindow').getAttribute('aria-modal'), 'false');
+    change(ctx, 'forum_theme', 'ocean');
+    assert.equal(previews.at(-1).forum_theme, 'ocean');
+    ctx.api.close();
+    assert.equal(previews.at(-1).forum_theme, 'original');
+});
+
 test('settings are self-contained, vanilla and include one mention field plus all new options', t => {
     assert.doesNotMatch(script, /\bjQuery\b|\$\(/);
     assert.doesNotMatch(html, /on(?:click|change|keydown)\s*=|<script[^>]+https?:/i);
