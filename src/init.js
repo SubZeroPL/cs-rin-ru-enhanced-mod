@@ -19,6 +19,14 @@ function applyForumTheme(themeOptions) {
     const palette = palettes[themeOptions.forum_theme];
     if (palette && palette.every(color => /^#[0-9a-f]{6}$/i.test(color))) {
         const [background, surface, accent, header, rows, text, border] = palette;
+        const finishes = {
+            ocean: { radius: '8px', edge: '3px', gradient: '135deg', shadow: '#0005' },
+            forest: { radius: '3px', edge: '4px', gradient: '90deg', shadow: '#0003' },
+            plum: { radius: '12px', edge: '2px', gradient: '115deg', shadow: '#0006' },
+            amber: { radius: '2px', edge: '3px', gradient: '90deg', shadow: '#0004' },
+            custom: { radius: '6px', edge: '3px', gradient: '120deg', shadow: '#0004' },
+        };
+        const finish = finishes[themeOptions.forum_theme];
         if (!style) {
             style = document.createElement('style');
             style.id = 'rin-forum-theme-style';
@@ -53,6 +61,68 @@ function applyForumTheme(themeOptions) {
             body :is(a,a:visited,a:hover,.topictitle,.postlink):not(#wholeWindow *):not([style*="color"]) { color: ${accent} !important; }
             body :is(.postbody,.postdetails,.gensmall,.gen,.content,td,th),
             #page-footer, #page-header { color: ${text} !important; }
+            /* Give the forum's data tables a distinct, continuous frame. */
+            table.tablebg:not(#wholeWindow *) {
+                background: ${surface} !important;
+                border: 1px solid ${border} !important;
+                border-collapse: separate !important;
+                border-spacing: 0 !important;
+                border-radius: ${finish.radius};
+                overflow: hidden;
+                box-shadow: 0 3px 10px ${finish.shadow};
+            }
+            table.tablebg > tbody > tr > :is(td,th) {
+                border: 0 !important;
+                border-bottom: 1px solid ${border} !important;
+            }
+            table.tablebg > tbody > tr:last-child > :is(td,th) {
+                border-bottom: 0 !important;
+            }
+            table.tablebg > tbody > tr > :is(.cat,.catleft,.catright,th) {
+                background: linear-gradient(${finish.gradient}, ${header}, ${surface}) !important;
+                color: ${text} !important;
+                border-bottom: ${finish.edge} solid ${border} !important;
+            }
+            table.tablebg > tbody > tr > :is(.cat,.catleft,.catright,th) a {
+                color: ${text} !important;
+            }
+            table.tablebg > tbody > tr > :is(.row1,.row2,.row3,.row4) {
+                padding-top: 5px;
+                padding-bottom: 5px;
+                transition: background-color .15s ease;
+            }
+            table.tablebg > tbody > tr:hover > :is(.row1,.row2,.row3,.row4) {
+                background: ${header} !important;
+            }
+            body :is(.postbody,.profile) {
+                border-color: ${border} !important;
+            }
+            body :is(.postbody,.profile) a:not([style*="color"]):hover {
+                text-decoration: underline;
+            }
+            body :is(.pagination,.topic-actions) {
+                background: ${rows} !important;
+                border-color: ${border} !important;
+            }
+            body :is(input[type="submit"],button[type="submit"]):not(#wholeWindow *) {
+                background: ${header} !important;
+                border: 1px solid ${border} !important;
+                border-radius: ${finish.radius};
+            }
+            body :is(h1,h2,.forumtitle,.maintitle):not(#wholeWindow *) {
+                color: ${text} !important;
+            }
+            body :is(h2,.forumtitle):not(#wholeWindow *) {
+                border-left: ${finish.edge} solid ${accent};
+                padding-left: 9px;
+            }
+            body :is(.postbody,.profile) { padding: 10px 12px; }
+            body :is(blockquote,.quote,.codebox) {
+                border: 1px solid ${border} !important;
+                border-left: 3px solid ${accent} !important;
+                border-radius: 4px;
+            }
+            body :is(.pagination,.topic-actions) { border-radius: 4px; }
             body :is(a,button):focus-visible { outline-color: ${accent}; }
         `;
     } else if (style) style.remove();
