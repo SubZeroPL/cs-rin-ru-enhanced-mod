@@ -384,6 +384,35 @@ function setupGameGrid(root, mode) {
         grid.append(card);
         observeGameGridCard(card, source);
     }
+    if (mode === 'grid') balanceGameGrid(grid);
+}
+
+function balanceGameGrid(grid) {
+    function layout() {
+        const cards = Array.from(grid.children);
+        const width = grid.clientWidth;
+        if (!width || !cards.length) return;
+        const gap = 10;
+        const capacity = Math.max(1, Math.floor((width + gap) / (170 + gap)));
+        const rows = Math.ceil(cards.length / capacity);
+        const base = Math.floor(cards.length / rows);
+        const extra = cards.length % rows;
+        let index = 0;
+        for (let row = 0; row < rows; row++) {
+            const count = base + (row < extra ? 1 : 0);
+            for (let col = 0; col < count; col++) {
+                cards[index++].style.flex = `0 0 calc((100% - ${gap * (count - 1)}px) / ${count})`;
+            }
+        }
+    }
+    layout();
+    if (!grid.rinGridObserver && typeof ResizeObserver === 'function') {
+        grid.rinGridObserver = new ResizeObserver(layout);
+        grid.rinGridObserver.observe(grid);
+    } else if (!grid.rinGridObserver && !grid.rinGridResize) {
+        grid.rinGridResize = layout;
+        window.addEventListener('resize', layout);
+    }
 }
 
 function addGamePreviewStyles() {
@@ -410,7 +439,8 @@ function addGamePreviewStyles() {
         .rin-steam-preview-media { display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px; }
         .rin-steam-preview-media img { display:block;width:100%;height:64px;object-fit:cover; }
         #rin-game-grid { margin:8px 0 14px; }
-        .rin-game-grid-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px; }
+        .rin-game-grid-grid { display:flex;flex-wrap:wrap;gap:10px; }
+        .rin-game-grid-grid > .rin-game-grid-card { min-width:0;flex:0 0 170px; }
         .rin-game-grid-list { display:grid;grid-template-columns:1fr;gap:6px; }
         .rin-game-source-row { display:none!important; }
         .rin-game-grid-card { min-height:80px;padding:7px;border:1px solid #454545;background:#202020;box-sizing:border-box; }

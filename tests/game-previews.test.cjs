@@ -102,6 +102,17 @@ test('Steam cover list mode is configured by the Enhanced menu and lazily render
     assert.equal(ctx.document.querySelectorAll('#rin-game-grid [data-topic-id="42"]').length, 1);
 });
 
+test('cover grid balances the final rows instead of leaving a single card', t => {
+    const ctx = setup(t, { mode: 'grid' });
+    const grid = ctx.document.createElement('section');
+    Object.defineProperty(grid, 'clientWidth', { value: 710, configurable: true });
+    for (let index = 0; index < 10; index++) grid.append(ctx.document.createElement('article'));
+    ctx.runtime.balanceGameGrid(grid);
+    assert.match(grid.children[0].style.flex, /0\.25/);
+    assert.match(grid.children[4].style.flex, /0\.333/);
+    assert.equal(grid.children[4].style.flex, grid.children[9].style.flex);
+});
+
 test('rich Steam cards include details, review text and the expected actions', t => {
     const ctx = setup(t, { style: 'steam', mode: 'hover' });
     const card = ctx.renderSteamPreview({
