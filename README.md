@@ -3,11 +3,17 @@
 
 Enhance your experience at CS.RIN.RU
 
-**v2.0 test branch:** this is `2.0.0-beta.37`. Install this branch using the link below; its automatic updates follow `v2.0`.
+**Version 2.0.0:** automatic updates follow `master`.
 
 The visual redesign is limited to the chat and settings. Existing forum controls retain their original appearance; new friend actions use the forum's native button style below the author's details.
 
 Official forum topic: https://cs.rin.ru/forum/viewtopic.php?f=14&t=75717
+
+## 🎬 Video demonstration
+
+[![Watch the CS.RIN.RU Enhanced demonstration](docs/media/CS-RIN-RU-Enhanced-demo.jpg)](docs/media/CS-RIN-RU-Enhanced-demo.mp4)
+
+Click the preview to watch the English demonstration.
 
 ## 🔧 Original features
 - Enable or disable any of the features in script code.
@@ -56,7 +62,7 @@ see: [issues](https://github.com/SubZeroPL/cs-rin-ru-enhanced-mod/issues)
 
 ## 🔨 Installation:
 1) Download a script extension like [Violentmonkey](https://violentmonkey.github.io/) or [Tampermonkey](https://www.tampermonkey.net/).
-2) Click [Install the v2.0 test userscript](https://raw.githubusercontent.com/SubZeroPL/cs-rin-ru-enhanced-mod/v2.0/cs-rin-ru-enhanced-mod.user.js) and confirm installation in your userscript manager.
+2) Click [Install the v2.0 userscript](https://raw.githubusercontent.com/SubZeroPL/cs-rin-ru-enhanced-mod/master/cs-rin-ru-enhanced-mod.user.js) and confirm installation in your userscript manager.
 
 **Notes:** The script supports automatic updates, which means you don't have to download it again each time it's updated.
 
@@ -77,6 +83,7 @@ Run `npm test`, `npm run lint` and `npm run build:check` before distributing the
 Open `config.html` locally to preview the settings. Preview saves only to its own browser storage and does not change forum preferences.
 
 ## 🤝 Credits
+- AI assistance has been used in development since version 2.0.
 - [RoyalGamer06](https://cs.rin.ru/forum/memberlist.php?mode=viewprofile&u=477885) - Has created the original project (now retired)
 - [SubZeroPL](https://github.com/SubZeroPL) - Has taken over the project
 - [Reddiepoint](https://github.com/Reddiepoint) - Recurring developer

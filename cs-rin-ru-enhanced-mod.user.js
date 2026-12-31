@@ -4,7 +4,7 @@
 // @name:pt         CS.RIN.RU Melhorado
 // @name:ru         CS.RIN.RU Улучшенный
 // @namespace       Royalgamer06
-// @version         2.0.0-beta.37
+// @version         2.0.0
 // @description     Enhance your experience at CS.RIN.RU - Steam Underground Community.
 // @description:fr  Améliorez votre expérience sur CS.RIN.RU - Steam Underground Community.
 // @description:pt  Melhorar a sua experiência no CS.RIN.RU - Steam Underground Community.
@@ -22,8 +22,8 @@
 // @run-at          document-idle
 // @homepageURL     https://github.com/SubZeroPL/cs-rin-ru-enhanced-mod
 // @supportURL      https://cs.rin.ru/forum/viewtopic.php?f=14&t=75717
-// @updateURL       https://raw.githubusercontent.com/SubZeroPL/cs-rin-ru-enhanced-mod/v2.0/cs-rin-ru-enhanced-mod.user.js
-// @downloadURL     https://raw.githubusercontent.com/SubZeroPL/cs-rin-ru-enhanced-mod/v2.0/cs-rin-ru-enhanced-mod.user.js
+// @updateURL       https://raw.githubusercontent.com/SubZeroPL/cs-rin-ru-enhanced-mod/master/cs-rin-ru-enhanced-mod.user.js
+// @downloadURL     https://raw.githubusercontent.com/SubZeroPL/cs-rin-ru-enhanced-mod/master/cs-rin-ru-enhanced-mod.user.js
 
 // ==/UserScript==
 
@@ -34,6 +34,7 @@ Contributor: Redpoint (https://cs.rin.ru/forum/memberlist.php?mode=viewprofile&u
 Contributor: Altansar (https://cs.rin.ru/forum/memberlist.php?mode=viewprofile&u=1280185) has created some functionality
 Contributor: odusi (https://cs.rin.ru/forum/memberlist.php?mode=viewprofile&u=582752) has created the original function for the special search. We have kindly given his permission to use his work
 Contributor: Mandus (https://cs.rin.ru/forum/memberlist.php?mode=viewprofile&u=1487447) has created the original function to copy the link from a message
+AI assistance has been used in development since version 2.0.
 */
 
 
@@ -3573,7 +3574,7 @@ const quickReplyPanel = document.getElementById('postform');
 if (options.script_enabled) {
     GM_addStyle(`
         .rin-loading { position:fixed;width:40px;height:40px;opacity:.5;z-index:2147483647;pointer-events:none; }
-        .rin-page-nav { position:sticky;top:0;z-index:900;width:500px;max-width:100%;font-size:1em; }
+        .rin-page-nav { position:sticky;top:0;z-index:900;width:fit-content;max-width:100%;font-size:1em; }
         .rin-friend-action { margin-top:6px; }
         a.rin-friend-button { display:inline-flex; }
         .rin-action-feedback { animation:rin-feedback-fade .4s 2s forwards; }
