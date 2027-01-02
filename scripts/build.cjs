@@ -21,6 +21,13 @@ if (blockStart !== -1) {
     if (blockEnd === -1) throw new Error('Unterminated bundled-assets block');
     source = source.slice(0, blockStart) + source.slice(blockEnd + end.length);
 }
+// Only embed the settings markup. The standalone page's head loads local
+// assets, which must never be resolved relative to the forum.
+const configBody = read('config.html').match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
+if (!configBody || /<(?:script|link)\b/i.test(configBody)) {
+    throw new Error('Settings body missing or contains external asset elements');
+}
+const configHtml = `<!doctype html><html><body>${configBody}</body></html>`;
 const assets = `${start}
 // Edit config.html/config.css/config.js and src/*.js, then rebuild this block.
 function getBundledImage(name) {
@@ -28,7 +35,7 @@ function getBundledImage(name) {
 }
 
 function getBundledConfig() {
-    return { html: ${JSON.stringify(read('config.html'))}, css: ${JSON.stringify(read('config.css'))} };
+    return { html: ${JSON.stringify(configHtml)}, css: ${JSON.stringify(read('config.css'))} };
 }
 
 function initializeConfigUI() {
